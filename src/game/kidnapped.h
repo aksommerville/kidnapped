@@ -9,6 +9,7 @@
 #include "util/text/text.h"
 #include "egg_res_toc.h"
 #include "shared_symbols.h"
+#include "game.h"
 
 #define FBW 320
 #define FBH 192
@@ -18,6 +19,14 @@ extern struct g {
   int romc;
   struct graf graf;
   int input,pvinput;
+  struct game *game; // Corresponds to one campaign of play. Globals, etc. Does not exist at Hello.
+  uint8_t physics[256]; // tilesheet:world; all terrain on the one tilesheet.
+  struct rom_entry *resv;
+  int resc,resa;
 } g;
+
+int res_init();
+int res_search(int tid,int rid);
+int res_get(void *dstpp,int tid,int rid);
 
 #endif

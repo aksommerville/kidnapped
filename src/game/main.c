@@ -6,6 +6,8 @@ struct g g={0};
  */
 
 void egg_client_quit(int status) {
+  game_del(g.game);
+  g.game=0;
 }
 
 /* Init.
@@ -24,10 +26,12 @@ int egg_client_init() {
   if (!(g.rom=malloc(g.romc))) return -1;
   egg_rom_get(g.rom,g.romc);
   text_set_rom(g.rom,g.romc);
+  if (res_init()<0) return -1;
 
   srand_auto();
 
-  //TODO
+  //TODO Hello
+  if (!(g.game=game_new())) return -1;
 
   return 0;
 }
@@ -47,6 +51,18 @@ void egg_client_update(double elapsed) {
   if (g.input!=g.pvinput) {
   }
   //TODO
+  
+  //XXX TEMP dpad to scroll camera
+  if (g.game) {
+    switch (g.input&(EGG_BTN_LEFT|EGG_BTN_RIGHT)) {
+      case EGG_BTN_LEFT: g.game->camera.x-=1; break;
+      case EGG_BTN_RIGHT: g.game->camera.x+=1; break;
+    }
+    switch (g.input&(EGG_BTN_UP|EGG_BTN_DOWN)) {
+      case EGG_BTN_UP: g.game->camera.y-=1; break;
+      case EGG_BTN_DOWN: g.game->camera.y+=1; break;
+    }
+  }
 }
 
 /* Render.
@@ -54,6 +70,8 @@ void egg_client_update(double elapsed) {
 
 void egg_client_render() {
   graf_reset(&g.graf);
-  //TODO
+  if (g.game) {
+    game_render(g.game);
+  }
   graf_flush(&g.graf);
 }

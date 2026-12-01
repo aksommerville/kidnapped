@@ -10,6 +10,8 @@ Every witness is also a suspect.
 Open world, Zelda style.
 Randomly generated scenario, hopefully very replayable.
 
+What I'm picturing is pretty ambitious. So get the outerworld and core puzzle working good, before diving in to all the gags.
+
 ## Timeline
 
  - 2026-12-01 T Jam begins.
@@ -28,3 +30,24 @@ Randomly generated scenario, hopefully very replayable.
  - 2026-12-14 M Jam ends at 13:00. It's a Monday but I'll be off work. Can use this morning for final emergency fixes.
 
 ## TODO
+
+ - Gags
+ - [ ] Randomly-generated labyrinth with its map printed on the floor.
+ - [ ] Password troll.
+ - [ ] Nuns, vow of silence.
+ - [ ] Tourists from Abroad, encrypted text.
+ - [ ] Shy witnesses, must meet them at an appointed place and time.
+ - [ ] Quantumly entangled witnesses.
+ - [ ] Winner of a lifetime supply of candy; you have to cut off the supply to understand him.
+ - [ ] Bribes with silly trivia hints. eg "I want the chief export of Madagascar."
+ - [ ] Mind-meld sleeping witnesses.
+ 
+ - Core Puzzle
+ - [ ] Suspect graphics.
+ - [ ] Clues dialogue.
+ - [ ] Generate the elimination puzzle. Ensure it's always possible etc.
+ 
+ - Outerworld
+ - [ ] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out.
+ - [ ] Generate world map randomly. Maybe compose maps in editor and stitch together a la Plunder Squad?
+ - [ ] Trigger dialogue etc.
