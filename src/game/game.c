@@ -27,13 +27,16 @@ static int game_generate_map(struct game *game) {
   struct map_res mres={0};
   if (map_res_decode(&mres,mserial,mserialc)<0) return -1;
   if ((mres.w!=NS_sys_mapw)||(mres.h!=NS_sys_maph)) return -1;
-  const int COLC=4,ROWC=4;
+  const int COLC=5,ROWC=5;
   game->w=NS_sys_mapw*COLC;
   game->h=NS_sys_maph*ROWC;
   if (!(game->map=calloc(game->w,game->h))) return -1;
   int row=0; for (;row<ROWC;row++) {
     int col=0; for (;col<COLC;col++) {
-      copy_map(game->map+row*NS_sys_maph*NS_sys_mapw*COLC+col*NS_sys_mapw,game->w,mres.v);
+      uint8_t *dstbase=game->map+row*NS_sys_maph*NS_sys_mapw*COLC+col*NS_sys_mapw;
+      copy_map(dstbase,game->w,mres.v);
+      dstbase[6*game->w+8]=0x50+col;
+      dstbase[6*game->w+9]=0x50+row;
     }
   }
   return 0;
@@ -52,5 +55,8 @@ struct game *game_new() {
   }
   
   //TODO
+  game->herox=game->w*0.5;
+  game->heroy=game->h*0.5;
+  
   return game;
 }

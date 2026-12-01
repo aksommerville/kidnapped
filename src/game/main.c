@@ -50,18 +50,22 @@ void egg_client_update(double elapsed) {
   g.input=egg_input_get_one(0);
   if (g.input!=g.pvinput) {
   }
-  //TODO
   
   //XXX TEMP dpad to scroll camera
   if (g.game) {
+    const double speed=6.0;
     switch (g.input&(EGG_BTN_LEFT|EGG_BTN_RIGHT)) {
-      case EGG_BTN_LEFT: g.game->camera.x-=1; break;
-      case EGG_BTN_RIGHT: g.game->camera.x+=1; break;
+      case EGG_BTN_LEFT: g.game->herox-=speed*elapsed; break;
+      case EGG_BTN_RIGHT: g.game->herox+=speed*elapsed; break;
     }
     switch (g.input&(EGG_BTN_UP|EGG_BTN_DOWN)) {
-      case EGG_BTN_UP: g.game->camera.y-=1; break;
-      case EGG_BTN_DOWN: g.game->camera.y+=1; break;
+      case EGG_BTN_UP: g.game->heroy-=speed*elapsed; break;
+      case EGG_BTN_DOWN: g.game->heroy+=speed*elapsed; break;
     }
+  }
+  
+  if (g.game) {
+    game_update(g.game,elapsed);
   }
 }
 

@@ -48,6 +48,6 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Generate the elimination puzzle. Ensure it's always possible etc.
  
  - Outerworld
- - [ ] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out.
+ - [x] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out. ...heck yeah, looks great
  - [ ] Generate world map randomly. Maybe compose maps in editor and stitch together a la Plunder Squad?
  - [ ] Trigger dialogue etc.
