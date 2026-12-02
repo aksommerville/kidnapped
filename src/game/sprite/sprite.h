@@ -36,6 +36,13 @@ struct sprite_type {
    */
   int (*get_context_action)(struct sprite *sprite,struct sprite *hero);
   void (*context_action)(struct sprite *sprite,int action,struct sprite *hero);
+  
+  /* Report a collision against some other solid sprite.
+   * Both participants in the collision receive this report.
+   * (my_initiative) true if (dx,dy) refers to motion (sprite) was attempting.
+   * Or false if (other) was attempting the motion.
+   */
+  void (*bump)(struct sprite *sprite,struct sprite *other,int my_initiative,double dx,double dy);
 };
 
 /* Sprite instance.
@@ -87,6 +94,17 @@ struct sprite *sprite_spawn(
 void sprites_update(struct game *game,double elapsed);
 
 void sprites_render(struct game *game);
+
+/* Generic physics.
+ ******************************************************************************/
+
+/* Nonzero if we moved at all.
+ */
+int sprite_move(struct sprite *sprite,double dx,double dy);
+
+/* Call after sprite_move() returns zero, with the same (dx,dy), to fudge toward map-friendly intervals.
+ */
+int sprite_fudge_off_axis(struct sprite *sprite,double dx,double dy);
 
 /* Specific types.
  ******************************************************************************/

@@ -5,6 +5,7 @@
 
 struct sprite_hero {
   struct sprite hdr;
+  int push_in_progress;
 };
 
 #define SPRITE ((struct sprite_hero*)sprite)

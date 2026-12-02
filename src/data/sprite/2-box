@@ -1,0 +1,6 @@
+image image:sprites
+tile 16 0
+type (u16:sprtype)dummy
+solid -8 8 -4 8
+layer (u16)100
+pushable

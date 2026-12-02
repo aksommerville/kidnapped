@@ -17,15 +17,20 @@ static int _hero_init(struct sprite *sprite) {
  */
  
 static void hero_move(struct sprite *sprite,double dx,double dy) {
-  //TODO physics
-  sprite->x+=dx;
-  sprite->y+=dy;
+  if (sprite_move(sprite,dx,dy)) {
+    // OK, moving.
+  } else if (sprite_fudge_off_axis(sprite,dx,dy)) {
+    // OK, sliding into place.
+  } else {
+    //TODO bump activities
+  }
 }
 
 /* Update.
  */
 
 static void _hero_update(struct sprite *sprite,double elapsed) {
+  SPRITE->push_in_progress=0;
   const double walkspeed=6.0;
   int stilly=0,stillx=0;
   switch (g.input&(EGG_BTN_UP|EGG_BTN_DOWN)) {
@@ -42,6 +47,22 @@ static void _hero_update(struct sprite *sprite,double elapsed) {
     //TODO Not walking.
   } else {
     //TODO Animate.
+  }
+}
+
+/* Bump.
+ */
+ 
+static void _hero_bump(struct sprite *sprite,struct sprite *other,int my_initiative,double dx,double dy) {
+  //fprintf(stderr,"%s other=%p(%s) my_initiative=%d d=%+f,%+f\n",__func__,other,other->type->name,my_initiative,dx,dy);
+  if (other->pushable&&!SPRITE->push_in_progress) {
+    SPRITE->push_in_progress=1;
+    dx*=0.5;//TODO vary per mass?
+    dy*=0.5;
+    sprite_move(other,dx,dy);
+    sprite_move(sprite,dx,dy);
+    sprite_fudge_off_axis(other,dx,dy); // We are going to fudge due to the blocked move; fudge the pumpkin too.
+    SPRITE->push_in_progress=0;
   }
 }
 
@@ -63,4 +84,5 @@ const struct sprite_type sprite_type_hero={
   .init=_hero_init,
   .update=_hero_update,
   .render=_hero_render,
+  .bump=_hero_bump,
 };

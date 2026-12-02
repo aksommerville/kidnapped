@@ -95,10 +95,10 @@ struct sprite *sprite_new(
           } break;
         case CMD_sprite_solid: {
             sprite->solid=1;
-            sprite->hbl=(double)cmd.arg[0]/(double)NS_sys_tilesize;
-            sprite->hbr=(double)cmd.arg[1]/(double)NS_sys_tilesize;
-            sprite->hbt=(double)cmd.arg[2]/(double)NS_sys_tilesize;
-            sprite->hbb=(double)cmd.arg[3]/(double)NS_sys_tilesize;
+            sprite->hbl=(double)(int8_t)cmd.arg[0]/(double)NS_sys_tilesize;
+            sprite->hbr=(double)(int8_t)cmd.arg[1]/(double)NS_sys_tilesize;
+            sprite->hbt=(double)(int8_t)cmd.arg[2]/(double)NS_sys_tilesize;
+            sprite->hbb=(double)(int8_t)cmd.arg[3]/(double)NS_sys_tilesize;
           } break;
       }
     }
