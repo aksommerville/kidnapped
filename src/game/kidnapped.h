@@ -9,6 +9,7 @@
 #include "util/text/text.h"
 #include "egg_res_toc.h"
 #include "shared_symbols.h"
+#include "map.h"
 #include "game.h"
 
 #define FBW 320
@@ -23,6 +24,8 @@ extern struct g {
   uint8_t physics[256]; // tilesheet:world; all terrain on the one tilesheet.
   struct rom_entry *resv;
   int resc,resa;
+  struct map *mapv;
+  int mapc,mapa;
 } g;
 
 int res_init();

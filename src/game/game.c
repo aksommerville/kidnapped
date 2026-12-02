@@ -9,37 +9,132 @@ void game_del(struct game *game) {
   free(game);
 }
 
-/* Generate map.
+/* Read one established edge.
  */
  
-static void copy_map(uint8_t *dst,int dststride,const uint8_t *src) {
-  int yi=NS_sys_maph;
-  for (;yi-->0;dst+=dststride,src+=NS_sys_mapw) {
-    memcpy(dst,src,NS_sys_mapw);
-  }
-}
- 
-static int game_generate_map(struct game *game) {
-  /*XXX TEMP: Just to get things cooking, make a 4x4-screen world by copying map:1.
-   */
-  const void *mserial=0;
-  int mserialc=res_get(&mserial,EGG_TID_map,1);
-  struct map_res mres={0};
-  if (map_res_decode(&mres,mserial,mserialc)<0) return -1;
-  if ((mres.w!=NS_sys_mapw)||(mres.h!=NS_sys_maph)) return -1;
-  const int COLC=5,ROWC=5;
-  game->w=NS_sys_mapw*COLC;
-  game->h=NS_sys_maph*ROWC;
-  if (!(game->map=calloc(game->w,game->h))) return -1;
-  int row=0; for (;row<ROWC;row++) {
-    int col=0; for (;col<COLC;col++) {
-      uint8_t *dstbase=game->map+row*NS_sys_maph*NS_sys_mapw*COLC+col*NS_sys_mapw;
-      copy_map(dstbase,game->w,mres.v);
-      dstbase[6*game->w+8]=0x50+col;
-      dstbase[6*game->w+9]=0x50+row;
+static uint8_t game_read_edge(uint8_t *dstp,const uint8_t *src,int srcc,int srcd) {
+  uint8_t c=0;
+  int i=0,match=0;
+  for (;i<srcc;i++,src+=srcd) {
+    if (g.physics[*src]==NS_physics_solid) {
+      if (match) break;
+    } else {
+      if (!match) {
+        *dstp=i;
+        match=1;
+      }
+      c++;
     }
   }
+  return c;
+}
+
+/* Copy map cells.
+ */
+ 
+static void game_copy_map(uint8_t *dst,int dststride,const uint8_t *src) {
+  int i=NS_sys_maph;
+  for (;i-->0;dst+=dststride,src+=NS_sys_mapw) memcpy(dst,src,NS_sys_mapw);
+}
+
+/* Generate map from a screen-level map of connections, ie neighbor bits.
+ */
+ 
+static int game_generate_map_from_connections(struct game *game,const uint8_t *connv,int colc,int rowc) {
+  if (game->map) return -1;
+  if ((colc<1)||(rowc<1)||(colc>99)||(rowc>99)) return -1;
+  game->w=colc*NS_sys_mapw;
+  game->h=rowc*NS_sys_maph;
+  if (!(game->map=calloc(game->w,game->h))) return -1;
+  
+  /* Iterate the world screenwise LRTB.
+   * Pick a random map with any opening on my right or bottom connections, and an exact match for my top and left connections.
+   */
+  uint8_t *dstbase=game->map;
+  int screeny=0;
+  for (;screeny<rowc;screeny++,dstbase+=game->w*NS_sys_maph) {
+    uint8_t *dstp=dstbase;
+    int screenx=0;
+    for (;screenx<colc;screenx++,dstp+=NS_sys_mapw,connv++) {
+    
+      // We'll need an exact match for (n,w). Read from what's already placed, or zeroes at the edges.
+      uint8_t np=0,nc=0,wp=0,wc=0;
+      if (screeny) nc=game_read_edge(&np,dstp-game->w,NS_sys_mapw,1);
+      if (screenx) wc=game_read_edge(&wp,dstp-1,NS_sys_maph,game->w);
+      
+      struct map *map=map_with_edges(np,nc,wp,wc,(*connv)&0x08,(*connv)&0x02);
+      if (!map) return -1;
+      game_copy_map(dstp,game->w,map->v);
+    }
+  }
+  
   return 0;
+}
+
+/* Generate map, start.
+ */
+ 
+static int game_generate_map(struct game *game) {
+  struct candidate { int x,y,mask,omask; };
+
+  /* Choose the world bounds in screens, and allocate a buffer of u8 per screen to mark intended connections.
+   * TODO How to choose the size? I'm thinking we'll take a "small/medium/large" parameter from the user.
+   */
+  int colc=5;
+  int rowc=5;
+  uint8_t *connv=calloc(colc,rowc);
+  if (!connv) return -1;
+  
+  /* Starting in the middle, drunk-walk new connections until we get cornered.
+   */
+  int startx=colc>>1;
+  int starty=rowc>>1;
+  int x=startx,y=starty;
+  for (;;) {
+    struct candidate candidatev[4];
+    int candidatec=0;
+    uint8_t conn=connv[y*colc+x];
+    if ((x>0     )&&!(conn&0x10)) candidatev[candidatec++]=(struct candidate){x-1,y,0x10,0x08};
+    if ((x<colc-1)&&!(conn&0x08)) candidatev[candidatec++]=(struct candidate){x+1,y,0x08,0x10};
+    if ((y>0     )&&!(conn&0x40)) candidatev[candidatec++]=(struct candidate){x,y-1,0x40,0x02};
+    if ((y<rowc-1)&&!(conn&0x02)) candidatev[candidatec++]=(struct candidate){x,y+1,0x02,0x40};
+    if (!candidatec) break;
+    struct candidate can=candidatev[rand()%candidatec];
+    connv[y*colc+x]|=can.mask;
+    x=can.x;
+    y=can.y;
+    connv[y*colc+x]|=can.omask;
+  }
+  
+  /* Then sweep the whole chart repeatedly.
+   * When we find a cell with no connections, connect it to any of its already-connected neighbors.
+   * Stop after the first noop sweep.
+   */
+  for (;;) {
+    int actc=0;
+    uint8_t *p=connv;
+    for (y=0;y<rowc;y++) {
+      for (x=0;x<colc;x++,p++) {
+        if (*p) continue; // Connected to something, cool.
+        struct candidate candidatev[4];
+        int candidatec=0;
+        if ((x>0     )&&!((*p)&0x10)&&p[   -1]) candidatev[candidatec++]=(struct candidate){x-1,y,0x10,0x08};
+        if ((x<colc-1)&&!((*p)&0x08)&&p[    1]) candidatev[candidatec++]=(struct candidate){x+1,y,0x08,0x10};
+        if ((y>0     )&&!((*p)&0x40)&&p[-colc]) candidatev[candidatec++]=(struct candidate){x,y-1,0x40,0x02};
+        if ((y<rowc-1)&&!((*p)&0x02)&&p[ colc]) candidatev[candidatec++]=(struct candidate){x,y+1,0x02,0x40};
+        if (!candidatec) continue; // I have no connected neighbors. It's fine, we'll get caught on a future pass.
+        struct candidate can=candidatev[rand()%candidatec];
+        (*p)|=can.mask;
+        connv[can.y*colc+can.x]|=can.omask;
+        actc++;
+      }
+    }
+    if (!actc) break; // Clean pass, we're done.
+  }
+  
+  int err=game_generate_map_from_connections(game,connv,colc,rowc);
+  free(connv);
+  return err;
 }
 
 /* New.

@@ -22,7 +22,7 @@ static int tilesheet_welcome(const void *v,int c) {
 static int res_welcome(const struct rom_entry *res) {
   switch (res->tid) {
     case EGG_TID_tilesheet: if (res->rid==RID_tilesheet_world) return tilesheet_welcome(res->v,res->c); break;
-    case EGG_TID_map: return 1;
+    case EGG_TID_map: return map_welcome(res->rid,res->v,res->c);
   }
   return 0;
 }
