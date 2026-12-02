@@ -6,6 +6,10 @@
 void game_del(struct game *game) {
   if (!game) return;
   if (game->map) free(game->map);
+  if (game->spritev) {
+    while (game->spritec-->0) sprite_del(game->spritev[game->spritec]);
+    free(game->spritev);
+  }
   free(game);
 }
 
@@ -137,6 +141,31 @@ static int game_generate_map(struct game *game) {
   return err;
 }
 
+/* Generate sprites.
+ */
+ 
+static int game_generate_sprites(struct game *game) {
+  int colc=game->w/NS_sys_mapw;
+  int rowc=game->h/NS_sys_maph;
+  int midcol=colc>>1;
+  int midrow=rowc>>1;
+  struct sprite *sprite;
+  double x,y;
+  
+  /* Spawn a hero in the center of the center map.
+   */
+  x=midcol*NS_sys_mapw+NS_sys_mapw*0.5;
+  y=midrow*NS_sys_maph+NS_sys_maph*0.5;
+  if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
+  
+  //TODO victim
+  //TODO witnesses
+  //TODO trees
+  //TODO other stuff
+  
+  return 0;
+}
+
 /* New.
  */
  
@@ -149,9 +178,10 @@ struct game *game_new() {
     return 0;
   }
   
-  //TODO
-  game->herox=game->w*0.5;
-  game->heroy=game->h*0.5;
+  if (game_generate_sprites(game)<0) {
+    game_del(game);
+    return 0;
+  }
   
   return game;
 }

@@ -33,12 +33,6 @@ void game_render(struct game *game) {
   }
   
   /* Then sprites.
-   * TODO sprites. For now, there's just one hard-coded sprite position.
    */
-  {
-    graf_set_image(&g.graf,RID_image_sprites);
-    int x=(int)(game->herox*NS_sys_tilesize)-game->camera.x;
-    int y=(int)(game->heroy*NS_sys_tilesize)-game->camera.y;
-    graf_tile(&g.graf,x,y,0x00,0);
-  }
+  sprites_render(game);
 }

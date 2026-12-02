@@ -23,6 +23,16 @@ static int res_welcome(const struct rom_entry *res) {
   switch (res->tid) {
     case EGG_TID_tilesheet: if (res->rid==RID_tilesheet_world) return tilesheet_welcome(res->v,res->c); break;
     case EGG_TID_map: return map_welcome(res->rid,res->v,res->c);
+    case EGG_TID_sprite: return 1;
+    // Call out all known types. Just so we can issue a warning when I've added a type and forgot to say what to do with them.
+    case EGG_TID_metadata:
+    case EGG_TID_code:
+    case EGG_TID_strings:
+    case EGG_TID_image:
+    case EGG_TID_song:
+    case EGG_TID_sound:
+      return 0;
+    default: fprintf(stderr,"%s:%d:TODO: Please update for tid %d\n",__FILE__,__LINE__,res->tid); return 0;
   }
   return 0;
 }

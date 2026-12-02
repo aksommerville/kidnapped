@@ -50,6 +50,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - Outerworld
  - [x] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out. ...heck yeah, looks great
  - [x] Generate world map randomly. Maybe compose maps in editor and stitch together a la Plunder Squad?
- - [ ] Generic sprites.
- - [ ] Hero sprite.
+ - [x] Generic sprites.
+ - [x] Hero sprite.
  - [ ] Trigger dialogue etc.
+ - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.

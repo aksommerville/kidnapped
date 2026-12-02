@@ -1,4 +1,7 @@
 /* game.h
+ * Represents one campaign of play.
+ * All game-related globals live here.
+ * Technical globals live in (g), see kidnapped.h.
  */
  
 #ifndef GAME_H
@@ -12,7 +15,18 @@ struct game {
     int x,y; // Top left of view, in world pixels.
   } camera;
   
-  double herox,heroy;//XXX TEMP, will be a sprite once there's such a thing as sprites.
+  /* One flat list of sprites.
+   * Reorders frequently, for render order.
+   */
+  struct sprite **spritev;
+  int spritec,spritea;
+  int sortdir;
+  
+  /* A convenience, because it's so common for other sprites to examine the hero sprite.
+   * We populate this at the start of the update cycle each time.
+   * May be null.
+   */
+  struct sprite *hero;
 };
 
 void game_del(struct game *game);
