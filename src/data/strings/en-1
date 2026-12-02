@@ -5,3 +5,95 @@
 4 Interact
 5 Cancel
 6 Pause
+
+# Male names. Skipping Q, U, Y.
+7 Alfred
+8 Barry
+9 Charlie
+10 Dave
+11 Ed
+12 Frank
+13 George
+14 Henry
+15 Isaac
+16 John
+17 Kevin
+18 Larry
+19 Mort
+20 Ned
+21 Oscar
+22 Pete
+23 Roger
+24 Steve
+25 Todd
+26 Victor
+27 Walter
+28 Xavier
+29 Zeke
+
+# Female names. Skipping Q, U, Y.
+30 Alice
+31 Bertha
+32 Charlotte
+33 Debbie
+34 Elle
+35 Francine
+36 Gertrude
+37 Harriet
+38 Ivana
+39 Jenny
+40 Karen
+41 Louise
+42 Mary
+43 Nadine
+44 Ophelia
+45 Patricia
+46 Rebecca
+47 Susie
+48 Tilda
+49 Vivian
+50 Winnifred
+51 Xenia
+52 Zsazsa
+
+# Garbage clues.
+53 I had eggs for breakfast.
+54 Lovely day, isn't it?
+55 The kidnapper has just one nose.
+56 I know who did it, but I forgot.
+57 I didn't see nothing.
+58 It's dangerous to go alone.
+59 The square root of every positive integer is either an integer or irrational.
+60 You can't make an apple pie without apples, unless you make it with something else.
+61 My favorite day is Tuesday.
+62 Potatoes and tomatoes belong to the same genus.
+
+63 Mmpf grmbll nrrrgh, munch munch
+64 Zzz...
+65 The kidnapper
+66 %0 is skinny.
+67 %0 is fat.
+68 %0 is female.
+69 %0 is male.
+70 %0 has %1 %2.
+71 %0 is wearing %1 %2.
+72 %0 is wearing a %1 %2.
+73 %0 always tells the truth.
+74 %0 always lies.
+75 %0 doesn't have %1 %2.
+76 %0 is not wearing %1 %2.
+77 %0 is not wearing a %1 %2.
+78 %0's %2 is %1.
+79 %0's %2 is not %1.
+80 hair
+81 shirt
+82 pants
+83 shoes
+84 none
+85 black
+86 white
+87 brown
+88 blue
+89 red
+90 green
+91 yellow

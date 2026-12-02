@@ -44,8 +44,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  
  - Core Puzzle
  - [ ] Suspect graphics.
- - [ ] Clues dialogue.
- - [ ] Generate the elimination puzzle. Ensure it's always possible etc.
+ - [x] Clues dialogue.
+ - [x] Generate the elimination puzzle. Ensure it's always possible etc.
  
  - Outerworld
  - [x] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out. ...heck yeah, looks great

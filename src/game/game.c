@@ -10,6 +10,7 @@ void game_del(struct game *game) {
     while (game->spritec-->0) sprite_del(game->spritev[game->spritec]);
     free(game->spritev);
   }
+  whodun_del(game->whodun);
   free(game);
 }
 
@@ -177,6 +178,15 @@ struct game *game_new() {
   if (!game) return 0;
   
   if (game_generate_map(game)<0) {
+    game_del(game);
+    return 0;
+  }
+  
+  struct whodun_config config={
+    .suspectc=12,
+    .use_liars=0,
+  };
+  if (!(game->whodun=whodun_new(&config))) {
     game_del(game);
     return 0;
   }

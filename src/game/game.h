@@ -27,6 +27,8 @@ struct game {
    * May be null.
    */
   struct sprite *hero;
+  
+  struct whodun *whodun;
 };
 
 void game_del(struct game *game);

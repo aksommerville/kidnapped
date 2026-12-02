@@ -11,6 +11,7 @@
 #include "shared_symbols.h"
 #include "map.h"
 #include "sprite/sprite.h"
+#include "whodun/whodun.h"
 #include "game.h"
 
 #define FBW 320
