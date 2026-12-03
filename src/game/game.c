@@ -85,8 +85,8 @@ static int game_generate_map(struct game *game) {
   /* Choose the world bounds in screens, and allocate a buffer of u8 per screen to mark intended connections.
    * TODO How to choose the size? I'm thinking we'll take a "small/medium/large" parameter from the user.
    */
-  int colc=5;
-  int rowc=5;
+  int colc=3;
+  int rowc=3;
   uint8_t *connv=calloc(colc,rowc);
   if (!connv) return -1;
   

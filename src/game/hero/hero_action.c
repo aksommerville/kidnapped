@@ -13,6 +13,8 @@ void hero_trigger_action(struct sprite *sprite) {
   if (!target) return;
   if (target->type->context_action) {
     target->type->context_action(target,SPRITE->action,sprite);
+    SPRITE->action=0;
+    SPRITE->action_spriteid=0;
   } else {
     // Will there be generic activation too, for targets that don't do it?
   }

@@ -1,0 +1,65 @@
+/* modal.h
+ */
+ 
+#ifndef MODAL_H
+#define MODAL_H
+
+struct modal;
+struct modal_type;
+struct sprite;
+struct whodun_suspect;
+struct game;
+
+struct modal {
+  const struct modal_type *type;
+  int defunct; // Set nonzero to delete me at the next opportunity.
+  int opaque; // If nonzero, we won't bother rendering anything below.
+  int capture; // If nonzero, nothing below me gets updated.
+};
+
+struct modal_type {
+  const char *name;
+  int objlen;
+  void (*del)(struct modal *modal);
+  int (*init)(struct modal *modal,const void *args,int argslen);
+  void (*update)(struct modal *modal,double elapsed);
+  void (*render)(struct modal *modal);
+};
+
+void modal_del(struct modal *modal);
+struct modal *modal_new(const struct modal_type *type,const void *args,int argslen);
+
+struct modal *modal_spawn(const struct modal_type *type,const void *args,int argslen);
+
+struct modal *topmost_modal_of_type(const struct modal_type *type);
+
+/* Updating returns >0 if a modal was updated.
+ * If it returns zero, main should proceed with updating the game.
+ * No errors.
+ * (bgpresent) if we rendered the game below, otherwise modals_render must clear.
+ */
+int modals_update(double elapsed);
+void modals_render(int bgpresent);
+int modals_will_overwrite_framebuffer();
+
+/* Types.
+ ******************************************************************************/
+ 
+extern const struct modal_type modal_type_hello;
+extern const struct modal_type modal_type_pause;
+extern const struct modal_type modal_type_dialogue;
+
+void modal_pause_dismiss(struct modal *modal);
+
+struct modal_args_dialogue {
+  const char *text;
+  int textc;
+  uint32_t fgcolor,bgcolor;
+  const struct sprite *speaker;
+  double speakerx,speakery; // Only used if nonzero, and (speaker) null. World meters.
+  int screenx,screeny; // Third chance: A focus position in framebuffer pixels. If (screenx>0).
+};
+
+struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);
+
+#endif

@@ -10,6 +10,7 @@
 #include "egg_res_toc.h"
 #include "shared_symbols.h"
 #include "map.h"
+#include "modal/modal.h"
 #include "sprite/sprite.h"
 #include "whodun/whodun.h"
 #include "game.h"
@@ -21,14 +22,19 @@ extern struct g {
   void *rom;
   int romc;
   struct graf graf;
+  struct font *font;
   int input,pvinput;
-  struct game *game; // Corresponds to one campaign of play. Globals, etc. Does not exist at Hello.
   uint8_t physics[256]; // tilesheet:world; all terrain on the one tilesheet.
   struct rom_entry *resv;
   int resc,resa;
   struct map *mapv;
   int mapc,mapa;
   int framec;
+  
+  // The game is not a modal. Maybe it should be? But main.c treats it as a general no-modals fallback.
+  struct game *game; // Corresponds to one campaign of play. Globals, etc. Does not exist at Hello.
+  struct modal **modalv;
+  int modalc,modala;
 } g;
 
 int res_init();

@@ -44,6 +44,9 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
 static void witness_talk(struct sprite *sprite,struct sprite *hero) {
   struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
   if (!suspect) return;
+  begin_witness_dialogue(sprite->game,suspect,sprite);
+  /*
+int begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);
   int variation=0;//TODO
   char msg[256];
   int msgc=whodun_compose_text(
@@ -56,6 +59,7 @@ static void witness_talk(struct sprite *sprite,struct sprite *hero) {
   if ((msgc<0)||(msgc>sizeof(msg))) return; // sic "<0", zero itself is a perfectly legal message.
   //TODO modal
   fprintf(stderr,"THUS SPAKE YE WITNESSE: %.*s\n",msgc,msg);
+  */
 }
 
 /* Context action.

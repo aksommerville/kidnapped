@@ -27,15 +27,18 @@ int egg_client_init() {
   egg_rom_get(g.rom,g.romc);
   text_set_rom(g.rom,g.romc);
   if (res_init()<0) return -1;
+  
+  if (!(g.font=font_new())) return -1;
+  if (font_add_image(g.font,RID_image_font9_0020,0x0020)<0) return -1;
 
   srand_auto();
 
   //TODO Hello
-  if (!(g.game=game_new())) return -1;
+  //if (!(g.game=game_new())) return -1;
   
   /* XXX Dump the generated whodun.
    */
-  {
+  if (g.game) {
     fprintf(stderr,"Generated puzzle with %d suspects:\n",g.game->whodun->suspectc);
     struct whodun_suspect *s=g.game->whodun->suspectv;
     int i=g.game->whodun->suspectc;
@@ -69,14 +72,20 @@ void egg_client_notify(int k,int v) {
  */
  
 static void toggle_pause() {
-  fprintf(stderr,"%s TODO\n",__func__);//TODO
+  if (!g.game) return; // Nothing to pause...
+  struct modal *modal=topmost_modal_of_type(&modal_type_pause);
+  if (modal) {
+    modal_pause_dismiss(modal);
+  } else {
+    modal=modal_spawn(&modal_type_pause,0,0);
+  }
 }
 
 /* Trigger activation for hero sprite, if no modal present.
  */
  
 static void activate() {
-  //TODO Check for modals; get out if one present (let them handle the keystroke on their own).
+  if (g.modalc) return;
   struct sprite *hero=game_get_hero(g.game);
   if (hero) {
     hero_trigger_action(hero);
@@ -93,8 +102,13 @@ void egg_client_update(double elapsed) {
     if ((g.input&EGG_BTN_AUX1)&&!(g.pvinput&EGG_BTN_AUX1)) toggle_pause();
     if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) activate();
   }
-  if (g.game) {
+  if (modals_update(elapsed)) {
+    // A modal is in control. Leave it be.
+  } else if (g.game) {
     game_update(g.game,elapsed);
+  } else {
+    fprintf(stderr,"%s:%d: Who's driving the bus?\n",__FILE__,__LINE__);
+    egg_terminate(1);
   }
 }
 
@@ -104,8 +118,11 @@ void egg_client_update(double elapsed) {
 void egg_client_render() {
   g.framec++;
   graf_reset(&g.graf);
-  if (g.game) {
+  int bgpresent=0;
+  if (g.game&&!modals_will_overwrite_framebuffer()) {
     game_render(g.game);
+    bgpresent=1;
   }
+  modals_render(bgpresent);
   graf_flush(&g.graf);
 }
