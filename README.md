@@ -67,3 +67,4 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Music.
  - [ ] Sound effects.
  - [ ] It's easy to push things such that you can't get them back out, or even to block off doorways sometimes. Need to mitigate somehow.
+ - [ ] "The kidnapper is not wearing none shoes."

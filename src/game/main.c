@@ -30,6 +30,8 @@ int egg_client_init() {
   
   if (!(g.font=font_new())) return -1;
   if (font_add_image(g.font,RID_image_font9_0020,0x0020)<0) return -1;
+  if (!(g.tinyfont=font_new())) return -1;
+  if (font_add_image(g.tinyfont,RID_image_tinyfont,0x0020)<0) return -1;
 
   srand_auto();
 

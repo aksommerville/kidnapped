@@ -75,6 +75,8 @@ struct whodun_suspect {
   int trick;
   int trick_qual;
   int satisfied; // Nonzero if we're ready, depending on (trick).
+  int visited; // Hero has spoken to me.
+  int crossout; // Player ruled me out.
 };
 
 struct whodun {

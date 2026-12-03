@@ -23,6 +23,7 @@ extern struct g {
   int romc;
   struct graf graf;
   struct font *font;
+  struct font *tinyfont;
   int input,pvinput;
   uint8_t physics[256]; // tilesheet:world; all terrain on the one tilesheet.
   struct rom_entry *resv;

@@ -11,6 +11,13 @@ void game_del(struct game *game) {
     free(game->spritev);
   }
   whodun_del(game->whodun);
+  if (game->cluev) {
+    while (game->cluec-->0) {
+      struct clue *clue=game->cluev+game->cluec;
+      if (clue->v) free(clue->v);
+    }
+    free(game->cluev);
+  }
   free(game);
 }
 
@@ -253,4 +260,44 @@ struct game *game_new() {
   }
   
   return game;
+}
+
+/* Record clue.
+ */
+ 
+int game_record_clue(struct game *game,const char *src,int srcc,int spriteid) {
+  if (!src) return 0; // Don't record the empty string.
+  if (srcc<0) { srcc=0; while (src[srcc]) srcc++; }
+  if (srcc<1) return 0;
+  
+  struct clue *replace=0;
+  struct clue *clue=game->cluev;
+  int i=game->cluec;
+  for (;i-->0;clue++) {
+    if ((clue->c==srcc)&&!memcmp(clue->v,src,srcc)) return 0; // Already have this text, don't need it twice.
+    if (clue->spriteid==spriteid) replace=clue;
+  }
+  
+  if (!replace) {
+    if (game->cluec>=game->cluea) {
+      int na=game->cluea+16;
+      if (na>INT_MAX/sizeof(struct clue)) return -1;
+      void *nv=realloc(game->cluev,sizeof(struct clue)*na);
+      if (!nv) return -1;
+      game->cluev=nv;
+      game->cluea=na;
+    }
+    replace=game->cluev+game->cluec++;
+    memset(replace,0,sizeof(struct clue));
+  }
+  
+  char *nv=malloc(srcc+1);
+  if (!nv) return -1;
+  memcpy(nv,src,srcc);
+  nv[srcc]=0;
+  if (replace->v) free(replace->v);
+  replace->v=nv;
+  replace->c=srcc;
+  replace->spriteid=spriteid;
+  return 1;
 }

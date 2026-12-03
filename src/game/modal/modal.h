@@ -49,6 +49,26 @@ extern const struct modal_type modal_type_hello;
 extern const struct modal_type modal_type_pause;
 extern const struct modal_type modal_type_dialogue;
 
+/* "page" is used by modal_type_pause, for the sub-content.
+ */
+struct page {
+  uint8_t title_tileid;
+  struct modal *owner;
+  void *extra;
+  void (*del)(struct page *page);
+  void (*move)(struct page *page,int dx,int dy);
+  void (*activate)(struct page *page);
+  void (*unfocus)(struct page *page);
+  void (*update)(struct page *page,double elapsed);
+  void (*render)(struct page *page,int x,int y,int w,int h);
+};
+
+int page_things_init(struct page *page,struct modal *owner);
+int page_system_init(struct page *page,struct modal *owner);
+int page_map_init(struct page *page,struct modal *owner);
+int page_clues_init(struct page *page,struct modal *owner);
+int page_suspects_init(struct page *page,struct modal *owner);
+void modal_pause_focus_page_list(struct modal *modal);
 void modal_pause_dismiss(struct modal *modal);
 
 struct modal_args_dialogue {
@@ -58,6 +78,9 @@ struct modal_args_dialogue {
   const struct sprite *speaker;
   double speakerx,speakery; // Only used if nonzero, and (speaker) null. World meters.
   int screenx,screeny; // Third chance: A focus position in framebuffer pixels. If (screenx>0).
+  const char *caption;
+  int captionc;
+  uint32_t captioncolor;
 };
 
 struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);

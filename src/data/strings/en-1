@@ -100,3 +100,11 @@
 
 92 Talk
 93 Shake
+
+94 "Name: %0\nGender: %1\nBuild: %2\nHair: %3\nShirt: %4\nPants: %5\nShoes: %6"
+95 male
+96 female
+97 bald
+98 skinny
+99 fat
+100 barefoot

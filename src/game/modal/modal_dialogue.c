@@ -11,6 +11,8 @@ struct modal_dialogue {
   uint32_t bgcolor;
   int transition; // >0=enter <0=dismiss
   double blotter; // 0..1
+  int ctexid,ctexw,ctexh;
+  uint32_t captioncolor;
 };
 
 #define MODAL ((struct modal_dialogue*)modal)
@@ -20,6 +22,7 @@ struct modal_dialogue {
  
 static void _dialogue_del(struct modal *modal) {
   egg_texture_del(MODAL->texid);
+  egg_texture_del(MODAL->ctexid);
 }
 
 /* Set initial position.
@@ -68,6 +71,10 @@ static int _dialogue_init(struct modal *modal,const void *args,int argslen) {
   MODAL->bgcolor=ARGS->bgcolor;
   MODAL->texid=font_render_to_texture(0,g.font,ARGS->text,ARGS->textc,WLIMIT,FBH,ARGS->fgcolor);
   egg_texture_get_size(&MODAL->texw,&MODAL->texh,MODAL->texid);
+  if (ARGS->captionc>0) {
+    MODAL->ctexid=font_render_to_texture(0,g.tinyfont,ARGS->caption,ARGS->captionc,WLIMIT,6,ARGS->captioncolor);
+    egg_texture_get_size(&MODAL->ctexw,&MODAL->ctexh,MODAL->ctexid);
+  }
   if (ARGS->speaker) dialogue_position_world_meters(modal,ARGS->speaker->x,ARGS->speaker->y);
   else if (ARGS->speakerx>0.0) dialogue_position_world_meters(modal,ARGS->speakerx,ARGS->speakery);
   else if (ARGS->screenx>0) dialogue_position_screen_pixels(modal,ARGS->screenx,ARGS->screeny);
@@ -112,9 +119,17 @@ static void _dialogue_render(struct modal *modal) {
     graf_fill_rect(&g.graf,0,0,FBW,FBH,0x00000000|alpha);
   }
   if (MODAL->transition<0) return; // Dismissing, render only the blotter.
+  
   graf_fill_rect(&g.graf,MODAL->boxx,MODAL->boxy,MODAL->boxw,MODAL->boxh,MODAL->bgcolor);
+  if (MODAL->ctexh) {
+    graf_fill_rect(&g.graf,MODAL->boxx,MODAL->boxy-MODAL->ctexh-3,MODAL->ctexw+4,MODAL->ctexh+3,MODAL->bgcolor);
+  }
   graf_set_input(&g.graf,MODAL->texid);
   graf_decal(&g.graf,MODAL->texx,MODAL->texy,0,0,MODAL->texw,MODAL->texh);
+  if (MODAL->ctexh) {
+    graf_set_input(&g.graf,MODAL->ctexid);
+    graf_decal(&g.graf,MODAL->boxx+2,MODAL->boxy-MODAL->ctexh-1,0,0,MODAL->ctexw,MODAL->ctexh);
+  }
 }
 
 /* Type definition.
@@ -146,6 +161,14 @@ struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *su
   );
   if ((msgc<0)||(msgc>sizeof(msg))) return 0; // sic "<0", zero itself is a perfectly legal message.
   
+  // Also the suspect's name, for a caption.
+  const char *name=0;
+  int namec=text_get_string(&name,1,suspect->name);
+  
+  // Record the clue. (maybe shouldn't be our problem? but this is a convenient spot for it).
+  game_record_clue(game,msg,msgc,witness->spriteid);
+  suspect->visited=1;
+  
   // Pass to a new modal.
   struct modal_args_dialogue args={
     .text=msg,
@@ -153,6 +176,9 @@ struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *su
     .fgcolor=0xffffffff,
     .bgcolor=0x000000ff,
     .speaker=witness,
+    .caption=name,
+    .captionc=namec,
+    .captioncolor=0xffff00ff,
   };
   struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
   if (!modal) return 0;

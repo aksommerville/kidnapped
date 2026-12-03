@@ -30,6 +30,14 @@ struct game {
   struct sprite *hero;
   
   struct whodun *whodun;
+  
+  // Capture all clues seen by the player, plain text.
+  struct clue {
+    char *v;
+    int c;
+    int spriteid;
+  } *cluev;
+  int cluec,cluea;
 };
 
 void game_del(struct game *game);
@@ -40,5 +48,11 @@ void game_update(struct game *game,double elapsed);
 /* Fills framebuffer (assuming all terrain tiles are opaque).
  */
 void game_render(struct game *game);
+
+/* We'll only keep one clue per nonzero (spriteid); any existing one gets dropped.
+ * We also scan for duplicates, we won't record the same text twice.
+ * (if Alice and Bob both feel that Tuesday is their favorite day, well, hearing it once is plenty).
+ */
+int game_record_clue(struct game *game,const char *src,int srcc,int spriteid);
 
 #endif
