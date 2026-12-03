@@ -231,6 +231,8 @@ struct game *game_new() {
   struct game *game=calloc(1,sizeof(struct game));
   if (!game) return 0;
   
+  game->spriteid_next=1;
+  
   if (game_generate_map(game)<0) {
     game_del(game);
     return 0;

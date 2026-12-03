@@ -51,6 +51,7 @@ struct sprite_type {
 struct sprite {
   const struct sprite_type *type;
   struct game *game; // WEAK reference to my owner.
+  int spriteid; // Positive and unique, unless we've instantiated 2**31 of them, in which case you have bigger problems.
   double x,y; // In world meters.
   uint8_t tileid,xform; // Relevant if (type->render) unset.
   int layer; // Lower layers render first. Default 100, put the hero there.
@@ -95,6 +96,9 @@ void sprites_update(struct game *game,double elapsed);
 
 void sprites_render(struct game *game);
 
+struct sprite *sprite_by_id(const struct game *game,int spriteid);
+struct sprite *game_get_hero(const struct game *game);
+
 /* Generic physics.
  ******************************************************************************/
 
@@ -112,5 +116,8 @@ int sprite_fudge_off_axis(struct sprite *sprite,double dx,double dy);
 #define _(tag) extern const struct sprite_type sprite_type_##tag;
 FOR_EACH_SPRTYPE
 #undef _
+
+void hero_render_post(struct sprite *sprite,int x,int y);
+void hero_trigger_action(struct sprite *sprite);
 
 #endif

@@ -68,6 +68,7 @@ struct sprite *sprite_new(
   struct sprite *sprite=calloc(1,type->objlen);
   if (!sprite) return 0;
   sprite->game=game;
+  sprite->spriteid=game->spriteid_next++;
   sprite->x=x;
   sprite->y=y;
   sprite->rid=rid;
@@ -231,6 +232,11 @@ void sprites_update(struct game *game,double elapsed) {
 
 void sprites_render(struct game *game) {
   if (game->spritec<1) return;
+  
+  /* First a sweep of all sprites, rendering in order if they seem within range.
+   * Capture the hero if we find one. Don't depend on (game->hero).
+   */
+  struct sprite *hero=0;
   graf_set_image(&g.graf,RID_image_sprites);
   const int margin=NS_sys_tilesize>>1;
   struct sprite **p=game->spritev;
@@ -247,5 +253,40 @@ void sprites_render(struct game *game) {
       if ((y<-margin)||(y>FBH+margin)) continue;
       graf_tile(&g.graf,x,y,sprite->tileid,sprite->xform);
     }
+    if (sprite->type==&sprite_type_hero) {
+      hero=sprite;
+    }
   }
+  
+  /* Hero sprite is privileged with a post-render pass, to show her context action.
+   */
+  if (hero) {
+    int x=(int)(hero->x*NS_sys_tilesize)-game->camera.x;
+    int y=(int)(hero->y*NS_sys_tilesize)-game->camera.y;
+    hero_render_post(hero,x,y);
+  }
+}
+
+/* Fetch live sprite by id.
+ */
+ 
+struct sprite *sprite_by_id(const struct game *game,int spriteid) {
+  struct sprite **p=game->spritev;
+  int i=game->spritec;
+  for (;i-->0;p++) {
+    struct sprite *sprite=*p;
+    if (sprite->spriteid==spriteid) return sprite;
+  }
+  return 0;
+}
+
+struct sprite *game_get_hero(const struct game *game) {
+  if (!game) return 0;
+  struct sprite **p=game->spritev;
+  int i=game->spritec;
+  for (;i-->0;p++) {
+    struct sprite *sprite=*p;
+    if (sprite->type==&sprite_type_hero) return sprite;
+  }
+  return 0;
 }

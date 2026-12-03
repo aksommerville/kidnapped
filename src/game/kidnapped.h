@@ -28,6 +28,7 @@ extern struct g {
   int resc,resa;
   struct map *mapv;
   int mapc,mapa;
+  int framec;
 } g;
 
 int res_init();

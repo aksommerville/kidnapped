@@ -21,6 +21,7 @@ struct game {
   struct sprite **spritev;
   int spritec,spritea;
   int sortdir;
+  int spriteid_next;
   
   /* A convenience, because it's so common for other sprites to examine the hero sprite.
    * We populate this at the start of the update cycle each time.

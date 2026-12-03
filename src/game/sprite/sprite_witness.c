@@ -38,14 +38,40 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
   }
 }
 
+/* Talk.
+ */
+ 
+static void witness_talk(struct sprite *sprite,struct sprite *hero) {
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  if (!suspect) return;
+  int variation=0;//TODO
+  char msg[256];
+  int msgc=whodun_compose_text(
+    msg,sizeof(msg),
+    sprite->game->whodun,
+    suspect,
+    variation,
+    sprite->game
+  );
+  if ((msgc<0)||(msgc>sizeof(msg))) return; // sic "<0", zero itself is a perfectly legal message.
+  //TODO modal
+  fprintf(stderr,"THUS SPAKE YE WITNESSE: %.*s\n",msgc,msg);
+}
+
 /* Context action.
  */
  
 static int _witness_get_context_action(struct sprite *sprite,struct sprite *hero) {
-  return 0;
+  return 92; // Always "Talk"
 }
 
 static void _witness_context_action(struct sprite *sprite,int action,struct sprite *hero) {
+  switch (action) {
+    case 92: witness_talk(sprite,hero); break;
+    default: {
+        // (action) might name some inventory, for the bribe gag.
+      }
+  }
 }
 
 /* Render.

@@ -52,5 +52,17 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Generate world map randomly. Maybe compose maps in editor and stitch together a la Plunder Squad?
  - [x] Generic sprites.
  - [x] Hero sprite.
- - [ ] Trigger dialogue etc.
+ - [x] Trigger dialogue etc.
  - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
+ - [ ] Fruit-bearing trees. Inventory.
+ - [ ] Victim, and trigger completion.
+ 
+ - [ ] Dialogue modal.
+ - [ ] Pause modal.
+ - - [ ] Visited suspects. With properties and crossing-off.
+ - - [ ] Auto-generated map.
+ - - [ ] All clues.
+ - - [ ] Inventory.
+ - [ ] Hello modal. Choose difficulty.
+ - [ ] Music.
+ - [ ] Sound effects.

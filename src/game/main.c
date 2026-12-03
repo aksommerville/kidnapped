@@ -65,6 +65,24 @@ int egg_client_init() {
 void egg_client_notify(int k,int v) {
 }
 
+/* Toggle pause menu.
+ */
+ 
+static void toggle_pause() {
+  fprintf(stderr,"%s TODO\n",__func__);//TODO
+}
+
+/* Trigger activation for hero sprite, if no modal present.
+ */
+ 
+static void activate() {
+  //TODO Check for modals; get out if one present (let them handle the keystroke on their own).
+  struct sprite *hero=game_get_hero(g.game);
+  if (hero) {
+    hero_trigger_action(hero);
+  }
+}
+
 /* Update.
  */
 
@@ -72,7 +90,8 @@ void egg_client_update(double elapsed) {
   g.pvinput=g.input;
   g.input=egg_input_get_one(0);
   if (g.input!=g.pvinput) {
-    //TODO impulse actions eg pause
+    if ((g.input&EGG_BTN_AUX1)&&!(g.pvinput&EGG_BTN_AUX1)) toggle_pause();
+    if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) activate();
   }
   if (g.game) {
     game_update(g.game,elapsed);
@@ -83,6 +102,7 @@ void egg_client_update(double elapsed) {
  */
 
 void egg_client_render() {
+  g.framec++;
   graf_reset(&g.graf);
   if (g.game) {
     game_render(g.game);
