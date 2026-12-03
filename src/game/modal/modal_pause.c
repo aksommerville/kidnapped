@@ -158,6 +158,11 @@ static void _pause_update(struct modal *modal,double elapsed) {
     if ((g.input&EGG_BTN_WEST)&&!(g.pvinput&EGG_BTN_WEST)) pause_cancel(modal);
     if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) pause_activate(modal);
   }
+  
+  if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
+    struct page *page=MODAL->pagev+MODAL->pagep;
+    if (page->update) page->update(page,elapsed);
+  }
 }
 
 /* Render.

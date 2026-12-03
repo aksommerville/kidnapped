@@ -6,6 +6,7 @@
 void game_del(struct game *game) {
   if (!game) return;
   if (game->map) free(game->map);
+  if (game->gmap) free(game->gmap);
   if (game->spritev) {
     while (game->spritec-->0) sprite_del(game->spritev[game->spritec]);
     free(game->spritev);
@@ -83,6 +84,21 @@ static int game_generate_map_from_connections(struct game *game,const uint8_t *c
   return 0;
 }
 
+/* Generate gross map.
+ */
+ 
+static int game_generate_gmap(struct game *game,const uint8_t *connv,int colc,int rowc) {
+  game->gmapw=colc;
+  game->gmaph=rowc;
+  if (!(game->gmap=calloc(sizeof(struct gmap),colc*rowc))) return -1;
+  struct gmap *gmap=game->gmap;
+  int i=colc*rowc;
+  for (;i-->0;gmap++,connv++) {
+    gmap->doors=*connv;
+  }
+  return 0;
+}
+
 /* Generate map, start.
  */
  
@@ -144,6 +160,15 @@ static int game_generate_map(struct game *game) {
     if (!actc) break; // Clean pass, we're done.
   }
   
+  /* While we still have connv, initialize the gross map.
+   */
+  if (game_generate_gmap(game,connv,colc,rowc)<0) {
+    free(connv);
+    return -1;
+  }
+  
+  /* Then the real cell-by-cell bit.
+   */
   int err=game_generate_map_from_connections(game,connv,colc,rowc);
   free(connv);
   return err;
@@ -227,6 +252,22 @@ static int game_generate_sprites(struct game *game) {
   //TODO victim
   //TODO trees
   //TODO other stuff
+  
+  /* Add sprite features to gmap.
+   */
+  struct sprite **p=game->spritev;
+  for (i=game->spritec;i-->0;p++) {
+    sprite=*p;
+    int sx=(int)sprite->x/NS_sys_mapw;
+    int sy=(int)sprite->y/NS_sys_maph;
+    if ((sx<0)||(sy<0)||(sx>=game->gmapw)||(sy>=game->gmaph)) continue;
+    struct gmap *gmap=game->gmap+sy*game->gmapw+sx;
+    if (sprite->type==&sprite_type_witness) {
+      gmap->features|=GMAP_FEATURE_MAN;
+    } else if (0) { //TODO if tree
+      gmap->features|=GMAP_FEATURE_TREE;
+    }
+  }
   
   return 0;
 }

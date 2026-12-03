@@ -98,6 +98,7 @@ static int suspects_refresh_details(struct page *page) {
     EXTRA->suspectid=0;
     EXTRA->texw=0;
   }
+  return 0;
 }
 
 /* Move cursor.

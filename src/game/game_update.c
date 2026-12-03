@@ -19,6 +19,15 @@ void game_update(struct game *game,double elapsed) {
     int heromy=herorow%NS_sys_maph;
     int herosx=herocol/NS_sys_mapw; // Hero position in screens.
     int herosy=herorow/NS_sys_maph;
+    
+    /* Repeatedly check the gross map; maybe mark (herosx,herosy) visited.
+     */
+    if ((herosx>=0)&&(herosy>=0)&&(herosx<game->gmapw)&&(herosy<game->gmaph)) {
+      struct gmap *gmap=game->gmap+herosy*game->gmapw+herosx;
+      if (!gmap->visited) {
+        gmap->visited=1;
+      }
+    }
   
     /* First approximation: Snap camera to the hero's screen.
      */

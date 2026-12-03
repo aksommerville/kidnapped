@@ -57,14 +57,15 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Fruit-bearing trees. Inventory.
  - [ ] Victim, and trigger completion.
  
- - [ ] Dialogue modal.
+ - [x] Dialogue modal.
  - [ ] Pause modal.
- - - [ ] Visited suspects. With properties and crossing-off.
- - - [ ] Auto-generated map.
- - - [ ] All clues.
+ - - [x] Visited suspects. With properties and crossing-off.
+ - - [x] Auto-generated map.
+ - - [x] All clues.
  - - [ ] Inventory.
  - [ ] Hello modal. Choose difficulty.
  - [ ] Music.
  - [ ] Sound effects.
  - [ ] It's easy to push things such that you can't get them back out, or even to block off doorways sometimes. Need to mitigate somehow.
  - [ ] "The kidnapper is not wearing none shoes."
+ - [ ] Randomize suspect colors a little, and make them prettier.

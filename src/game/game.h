@@ -7,9 +7,23 @@
 #ifndef GAME_H
 #define GAME_H
 
+#define GMAP_FEATURE_MAN 0x01
+#define GMAP_FEATURE_TREE 0x02
+
+struct gmap {
+  int visited;
+  uint8_t doors;
+  uint8_t features;
+};
+
 struct game {
   int w,h; // Size of world in meters. Always multiples of (NS_sys_mapw,NS_sys_maph).
   uint8_t *map;
+  
+  // "Gross map"; the map in screenfuls, for annotation and whatnot.
+  // This is what participates in the pause menu.
+  int gmapw,gmaph;
+  struct gmap *gmap;
   
   struct {
     int x,y; // Top left of view, in world pixels.
