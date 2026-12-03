@@ -1,0 +1,5 @@
+image image:sprites
+tile 0 0
+type (u16:sprtype)witness
+solid -8 8 -4 8
+layer (u16)100

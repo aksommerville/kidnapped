@@ -142,6 +142,51 @@ static int game_generate_map(struct game *game) {
   return err;
 }
 
+/* True if (x,y) is within the outer border and all 9 neighbor cells are vacant.
+ * Map only, doesn't check sprites.
+ */
+ 
+static int game_3x3_vacant(const struct game *game,int x,int y) {
+  x-=1;
+  y-=1;
+  if ((x<0)||(y<0)||(x>game->w-3)||(y>game->h-3)) return 0;
+  const uint8_t *row=game->map+y*game->w+x;
+  int yi=3;
+  for (;yi-->0;row+=game->w) {
+    if (g.physics[row[0]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[1]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[2]]!=NS_physics_vacant) return 0;
+  }
+  return 1;
+}
+
+/* Choose position for a new sprite.
+ */
+ 
+static void game_choose_sprite_position(double *x,double *y,struct game *game) {
+  for (;;) {
+    int ix=1+rand()%(game->w-2);
+    int iy=1+rand()%(game->h-2);
+    if (!game_3x3_vacant(game,ix,iy)) continue;
+    *x=ix+0.5;
+    *y=iy+0.5;
+    int spritehit=0;
+    int i=game->spritec;
+    struct sprite **spritep=game->spritev;
+    for (;i-->0;spritep++) {
+      struct sprite *sprite=*spritep;
+      double dx=sprite->x-(*x);
+      if ((dx<=-2.0)||(dx>=2.0)) continue;
+      double dy=sprite->y-(*y);
+      if ((dy<=-2.0)||(dy>=2.0)) continue;
+      spritehit=1;
+      break;
+    }
+    if (spritehit) continue;
+    return;
+  }
+}
+
 /* Generate sprites.
  */
  
@@ -162,8 +207,17 @@ static int game_generate_sprites(struct game *game) {
   //XXX And a box to test sprite-on-sprite physics
   if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_box,0,0,0,0))) return -1;
   
+  /* Spawn a sprite for each suspect.
+   */
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    game_choose_sprite_position(&x,&y,game);
+    uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
+    if (!(sprite=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0))) return -1;
+  }
+  
   //TODO victim
-  //TODO witnesses
   //TODO trees
   //TODO other stuff
   

@@ -1,5 +1,7 @@
 #include "game/kidnapped.h"
 
+int whodun_generate_texture(struct whodun *whodun);
+
 /* Bribery message.
  */
  

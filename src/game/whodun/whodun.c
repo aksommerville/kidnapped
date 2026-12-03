@@ -2,6 +2,8 @@
 
 #define SUSPECT_LIMIT 50
 
+int whodun_generate_texture(struct whodun *whodun);
+
 /* Delete.
  */
  
@@ -151,15 +153,6 @@ static int whodun_generate_puzzle(struct whodun *whodun,const struct whodun_conf
     }
   }
   
-  return 0;
-}
-
-/* With puzzle ready, generate tilesheet.
- * We'll assign (tileid) in each suspect.
- */
- 
-static int whodun_generate_texture(struct whodun *whodun) {
-  //TODO
   return 0;
 }
 

@@ -43,7 +43,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Mind-meld sleeping witnesses.
  
  - Core Puzzle
- - [ ] Suspect graphics.
+ - [x] Suspect graphics.
  - [x] Clues dialogue.
  - [x] Generate the elimination puzzle. Ensure it's always possible etc.
  
