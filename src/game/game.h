@@ -10,6 +10,8 @@
 #define GMAP_FEATURE_MAN 0x01
 #define GMAP_FEATURE_TREE 0x02
 
+#define THING_LIMIT 20
+
 struct gmap {
   int visited;
   uint8_t doors;
@@ -52,6 +54,11 @@ struct game {
     int spriteid;
   } *cluev;
   int cluec,cluea;
+  
+  /* Inventory is an array of sprite rid.
+   */
+  int thingv[THING_LIMIT];
+  int thingc;
 };
 
 void game_del(struct game *game);
@@ -74,5 +81,9 @@ int game_record_clue(struct game *game,const char *src,int srcc,int spriteid);
  */
 struct whodun_suspect *game_get_fingered_suspect(struct game *game);
 struct sprite *game_get_fingered_sprite(struct game *game,int (*filter)(struct sprite *sprite,void *userdata),void *userdata);
+
+int game_thingv_search(struct game *game,int rid);
+int game_thingv_add(struct game *game,int rid);
+int game_thingv_remove(struct game *game,int rid);
 
 #endif

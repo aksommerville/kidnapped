@@ -41,10 +41,18 @@
 #define NS_sprtype_hero       1 /* (u32)0 */
 #define NS_sprtype_witness    2 /* (u16:suspectid)0 (u16)0 */
 #define NS_sprtype_chalkboard 3 /* (u32)0 */
+#define NS_sprtype_tree       4 /* sprite:0 (u16)0 */
+#define NS_sprtype_thing      5 /* (u32)0 */
+#define NS_sprtype_leaf       6 /* (u32)0 */
+#define NS_sprtype_fruit      7 /* (s8)dx sprite:0 (u8)0 */
 #define FOR_EACH_SPRTYPE \
   _(dummy) \
   _(hero) \
   _(witness) \
-  _(chalkboard)
+  _(chalkboard) \
+  _(tree) \
+  _(thing) \
+  _(leaf) \
+  _(fruit)
 
 #endif

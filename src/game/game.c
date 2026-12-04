@@ -239,6 +239,14 @@ static int game_generate_sprites(struct game *game) {
   //XXX And a box to test sprite-on-sprite physics
   if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_chalkboard,0,0,0,0))) return -1;
   
+  //XXX A tree, testing.
+  uint8_t treeargs[4]={RID_sprite_chalkboard>>8,RID_sprite_chalkboard,0,0};
+  if (!(sprite=sprite_spawn(game,x-3.0,y-12.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
+  treeargs[0]=RID_sprite_apple>>8; treeargs[1]=RID_sprite_apple;
+  if (!(sprite=sprite_spawn(game,x-3.0,y-3.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
+  treeargs[0]=RID_sprite_lightbulb>>8; treeargs[1]=RID_sprite_lightbulb;
+  if (!(sprite=sprite_spawn(game,x-3.0,y+12.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
+  
   /* Spawn a sprite for each suspect.
    */
   struct whodun_suspect *suspect=game->whodun->suspectv;
@@ -373,4 +381,30 @@ struct sprite *game_get_fingered_sprite(struct game *game,int (*filter)(struct s
     }
   }
   return 0;
+}
+
+/* Inventory.
+ */
+ 
+int game_thingv_search(struct game *game,int rid) {
+  int i=game->thingc;
+  while (i-->0) {
+    if (game->thingv[i]==rid) return i;
+  }
+  return -1;
+}
+
+int game_thingv_add(struct game *game,int rid) {
+  if (game_thingv_search(game,rid)>=0) return 0;
+  if (game->thingc>=THING_LIMIT) return -1;
+  game->thingv[game->thingc++]=rid;
+  return 1;
+}
+
+int game_thingv_remove(struct game *game,int rid) {
+  int p=game_thingv_search(game,rid);
+  if (p<0) return 0;
+  game->thingc--;
+  memmove(game->thingv+p,game->thingv+p+1,sizeof(int)*(game->thingc-p));
+  return 1;
 }

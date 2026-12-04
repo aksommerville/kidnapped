@@ -1,0 +1,4 @@
+image image:sprites
+tile 0x6a 0
+type (u16:sprtype)thing
+layer (u16)100

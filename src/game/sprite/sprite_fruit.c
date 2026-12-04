@@ -1,0 +1,67 @@
+#include "game/kidnapped.h"
+
+struct sprite_fruit {
+  struct sprite hdr;
+  double dx,dy;
+  double bottom;
+  int next_spriteid;
+};
+
+#define SPRITE ((struct sprite_fruit*)sprite)
+
+/* Init.
+ */
+ 
+static int _fruit_init(struct sprite *sprite) {
+
+  // Get my tileid from the sprite we turn into.
+  SPRITE->next_spriteid=(sprite->argv[1]<<8)|sprite->argv[2];
+  const void *serial=0;
+  int serialc=res_get(&serial,EGG_TID_sprite,SPRITE->next_spriteid);
+  struct cmdlist_reader reader;
+  if (sprite_reader_init(&reader,serial,serialc)<0) return -1;
+  struct cmdlist_entry cmd;
+  while (cmdlist_reader_next(&cmd,&reader)>0) {
+    switch (cmd.opcode) {
+      case CMD_sprite_tile: {
+          sprite->tileid=cmd.arg[0];
+          sprite->xform=cmd.arg[1];
+        } break;
+    }
+  }
+  
+  int d=(int8_t)(sprite->argv[0]);
+  SPRITE->dx=(double)d;
+  SPRITE->dy=-1.0-((rand()&0xffff)*1.0)/65535.0;
+  SPRITE->bottom=sprite->y+1.0;
+  return 0;
+}
+
+/* Update.
+ */
+ 
+static void _fruit_update(struct sprite *sprite,double elapsed) {
+  sprite->x+=SPRITE->dx*elapsed;
+  sprite->y+=SPRITE->dy*elapsed;
+  if (sprite->y>=SPRITE->bottom) {
+    if (SPRITE->dy>0.0) {
+      SPRITE->dy*=-0.500;
+    }
+    if (SPRITE->dy>=-1.0) { // Going slow, let's finish.
+      sprite->defunct=1;
+      struct sprite *next=sprite_spawn(sprite->game,sprite->x,sprite->y,SPRITE->next_spriteid,0,0,0,0);
+    }
+  } else {
+    SPRITE->dy+=6.0*elapsed;
+  }
+}
+
+/* Type definition.
+ */
+ 
+const struct sprite_type sprite_type_fruit={
+  .name="fruit",
+  .objlen=sizeof(struct sprite_fruit),
+  .init=_fruit_init,
+  .update=_fruit_update,
+};

@@ -1,7 +1,7 @@
 #include "game/kidnapped.h"
 
 #define COLC 3
-#define COLW (NS_sys_tilesize+4)
+#define COLW 30
 #define ROWH COLW
 #define XTRA_MARGIN 10
 #define YTRA_MARGIN 6

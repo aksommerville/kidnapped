@@ -1,0 +1,5 @@
+image image:sprites
+tile 82 0
+type (u16:sprtype)tree
+layer (u16)100
+solid -9 9 -12 8

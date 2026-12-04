@@ -32,8 +32,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 ## TODO
 
  - Necessary before Gags.
- - [ ] Fruit-bearing trees. Inventory.
- - [ ] Collect inventory.
+ - [x] Fruit-bearing trees. Inventory.
+ - [x] Collect inventory.
  - [ ] Use inventory via pause modal.
  - [ ] Clock.
  - [ ] Enum-input modal.

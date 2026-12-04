@@ -87,3 +87,27 @@ int res_get(void *dstpp,int tid,int rid) {
   *(const void**)dstpp=res->v;
   return res->c;
 }
+
+/* Special cache of tileid indexed by spriteid.
+ */
+ 
+uint8_t tileid_for_spriteid(int spriteid) {
+  if (spriteid<1) return 0;
+  if (spriteid>0xff) return 0;
+  if (!g.tileid_for_spriteidv[spriteid]) {
+    g.tileid_for_spriteidv[spriteid]=0x10; // placeholder, so we won't search twice for the same invalid spriteid.
+    const void *serial=0;
+    int serialc=res_get(&serial,EGG_TID_sprite,spriteid);
+    struct cmdlist_reader reader;
+    if (sprite_reader_init(&reader,serial,serialc)>=0) {
+      struct cmdlist_entry cmd;
+      while (cmdlist_reader_next(&cmd,&reader)>0) {
+        if (cmd.opcode==CMD_sprite_tile) {
+          if (cmd.arg[0]) g.tileid_for_spriteidv[spriteid]=cmd.arg[0];
+          break;
+        }
+      }
+    }
+  }
+  return g.tileid_for_spriteidv[spriteid];
+}

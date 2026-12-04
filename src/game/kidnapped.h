@@ -37,6 +37,10 @@ extern struct g {
   struct game *game; // Corresponds to one campaign of play. Globals, etc. Does not exist at Hello.
   struct modal **modalv;
   int modalc,modala;
+  
+  // Lazy cache of sprites' principal tile. We need this for the things page in the pause menu.
+  // Only the first 255 sprites can participate. If we have more sprites than that, god help us.
+  uint8_t tileid_for_spriteidv[256];
 } g;
 
 int res_init();
@@ -44,5 +48,7 @@ int res_search(int tid,int rid);
 int res_get(void *dstpp,int tid,int rid);
 
 void play_song(int rid);
+
+uint8_t tileid_for_spriteid(int spriteid);
 
 #endif

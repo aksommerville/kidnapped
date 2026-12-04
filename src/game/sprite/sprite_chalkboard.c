@@ -45,7 +45,7 @@ static void _chalkboard_context_action(struct sprite *sprite,int action,struct s
       if (suspect) {
         msgc=whodun_compose_text(msg,sizeof(msg),sprite->game->whodun,suspect,1,sprite->game);
         if ((msgc<0)||(msgc>sizeof(msg))) msgc=0;
-        game_record_clue(game,msg,msgc,SPRITE->writer_spriteid);
+        game_record_clue(sprite->game,msg,msgc,SPRITE->writer_spriteid);
       }
     }
     const char *myname;
