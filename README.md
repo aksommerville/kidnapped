@@ -17,7 +17,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - 2026-12-01 T Jam begins.
  - 2026-12-02 W 
  - 2026-12-03 R 
- - 2026-12-04 F 
+ - 2026-12-04 F The bare-minimum elimination puzzle works. Feeling good, we can make something fancy with this.
  - 2026-12-05 S 
  - 2026-12-06 U 
  - 2026-12-07 M 
@@ -31,8 +31,17 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
 ## TODO
 
- - Gags
- - [ ] Randomly-generated labyrinth with its map printed on the floor.
+ - Necessary before Gags.
+ - [ ] Fruit-bearing trees. Inventory.
+ - [ ] Collect inventory.
+ - [ ] Use inventory via pause modal.
+ - [ ] Clock.
+ - [ ] Enum-input modal.
+ - [ ] Text-input modal.
+ - [ ] Ensure a sprite can be both pushable and actionable, the chalkboard will be both. Pretty sure that's not possible yet.
+
+ - Gags.
+ - [x] Randomly-generated labyrinth with its map printed on the floor. ...DECLINE. This is a great gag, but Kidnapped isn't the game for it.
  - [ ] Password troll.
  - [ ] Nuns, vow of silence.
  - [ ] Tourists from Abroad, encrypted text.
@@ -42,35 +51,20 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Bribes with silly trivia hints. eg "I want the chief export of Madagascar."
  - [ ] Mind-meld sleeping witnesses.
  
- - Core Puzzle
- - [x] Suspect graphics.
- - [x] Clues dialogue.
- - [x] Generate the elimination puzzle. Ensure it's always possible etc.
- 
- - Outerworld
- - [x] Fixed camera but pans continuously as you approach an edge. Would that work? Try it out. ...heck yeah, looks great
- - [x] Generate world map randomly. Maybe compose maps in editor and stitch together a la Plunder Squad?
- - [x] Generic sprites.
- - [x] Hero sprite.
- - [x] Trigger dialogue etc.
- - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
- - [ ] Fruit-bearing trees. Inventory.
- - [ ] Victim, and trigger completion.
- - [x] Instead of telling the victim who done it, trigger completion from the pause menu while looking at the suspect.
- 
- - [x] Dialogue modal.
- - [ ] Pause modal.
- - - [x] Visited suspects. With properties and crossing-off.
- - - [x] Auto-generated map.
- - - [x] All clues.
- - - [ ] Inventory.
- - - [ ] System: Main menu, quit. Audio levels? Input? Cheats?
+ - Necessary but any order.
+ - [ ] Victim.
+ - [ ] Static signs, esp to describe gags.
  - [ ] Hello modal. Choose difficulty.
- - [x] Music.
+ - [ ] Gameover modal.
  - [ ] Sound effects.
  - [ ] It's easy to push things such that you can't get them back out, or even to block off doorways sometimes. Need to mitigate somehow.
- - [ ] "The kidnapper is not wearing none shoes."
+ - - [ ] Anything pushable should be spawned from some machine, and spawning kills the previous one.
+ - - [ ] Better yet: Have chalkboards grow on trees. But unlike Thing Trees, they'll kill the previous instead of declining to drop one.
+ - - [ ] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
+ 
+ - Nice to have.
+ - [ ] System page in pause modal. Warp home, main menu, quit. Audio levels? Input? Cheats?
+ - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
+ - [ ] Refine clues, esp re bald and barefoot: "The kidnapper is not wearing none shoes."
  - [ ] Randomize suspect colors a little, and make them prettier.
- - [x] Second-chance context trigger if nothing armed.
- - [x] Suspects page: Do a 2-dimensional layout of suspects.
- - [x] Preserve page selection in pause modal across visits.
+ - [ ] More options for suspect tiles. Currently only using 1/4 of available.
