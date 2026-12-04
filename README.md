@@ -56,6 +56,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
  - [ ] Fruit-bearing trees. Inventory.
  - [ ] Victim, and trigger completion.
+ - [ ] Instead of telling the victim who done it, trigger completion from the pause menu while looking at the suspect.
  
  - [x] Dialogue modal.
  - [ ] Pause modal.

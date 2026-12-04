@@ -36,7 +36,7 @@ int egg_client_init() {
   srand_auto();
 
   //TODO Hello
-  //egg_play_song(1,RID_song_bananaconda,1,0.500,0.0);
+  egg_play_song(1,RID_song_bananaconda,1,0.500,0.0);
   //egg_play_song(1,RID_song_dust_devil,1,0.500,0.0);
   //if (!(g.game=game_new())) return -1;
   

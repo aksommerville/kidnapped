@@ -1,7 +1,14 @@
 #include "game/kidnapped.h"
 
+#define COLC 3
+#define COLW (NS_sys_tilesize+4)
+#define ROWH COLW
+#define XTRA_MARGIN 10
+#define YTRA_MARGIN 6
+
 struct suspects_extra {
   int selp;
+  int rowc;
   int suspectid; // Whose details are we showing. Zero if none.
   int texid,texw,texh; // Details.
 };
@@ -92,7 +99,7 @@ static int suspects_refresh_details(struct page *page) {
     int textc=suspects_generate_text(text,sizeof(text),suspect);
     if ((textc<0)||(textc>sizeof(text))) textc=0;
     egg_texture_del(EXTRA->texid);
-    EXTRA->texid=font_render_to_texture(0,g.font,text,textc,NS_sys_tilesize*14,FBH,0x000000ff);
+    EXTRA->texid=font_render_to_texture(0,g.font,text,textc,NS_sys_tilesize*14-COLW*COLC-XTRA_MARGIN,FBH,0x000000ff);
     egg_texture_get_size(&EXTRA->texw,&EXTRA->texh,EXTRA->texid);
   } else {
     EXTRA->suspectid=0;
@@ -105,14 +112,15 @@ static int suspects_refresh_details(struct page *page) {
  */
  
 static void _suspects_move(struct page *page,int dx,int dy) {
-  EXTRA->selp+=dx;
-  if (EXTRA->selp<0) {
+  int x=EXTRA->selp%COLC+dx;
+  int y=EXTRA->selp/COLC+dy;
+  if (x<0) { // Going off the left edge is special; it unfocuses the page.
     modal_pause_focus_page_list(page->owner);
-  } else if (g.game&&g.game->whodun) {
-    if (EXTRA->selp>=g.game->whodun->suspectc) {
-      EXTRA->selp=g.game->whodun->suspectc-1;
-    }
+    return;
   }
+  // Then for consistency's sake, don't wrap in the other directions.
+  if ((x>=COLC)||(y<0)||(y>=EXTRA->rowc)) return;
+  EXTRA->selp=y*COLC+x;
   suspects_refresh_details(page);
 }
 
@@ -150,61 +158,71 @@ static void _suspects_update(struct page *page,double elapsed) {
  
 static void _suspects_render(struct page *page,int x,int y,int w,int h) {
   if (!g.game||!g.game->whodun) return;
-  const int spacing=18;
-  int bx0=x+(NS_sys_tilesize>>1);
-  int bx=bx0;
-  int by0=y+(NS_sys_tilesize>>1);
-  int by=by0;
-  int xstop=x+w-(NS_sys_tilesize>>1);
+  int bx0=x+(COLW>>1);
+  int by0=y+(ROWH>>1);
   
-  // Iterate once for those that have been seen.
+  // Details if we have any. Do this first in case of overlap.
+  if (EXTRA->texw) {
+    graf_set_input(&g.graf,EXTRA->texid);
+    graf_decal(&g.graf,x+COLC*COLW+XTRA_MARGIN,y+YTRA_MARGIN,0,0,EXTRA->texw,EXTRA->texh);
+  }
+  
+  // Iterate once for those that have been seen. Different pass because it's a different tilesheet.
   graf_set_input(&g.graf,g.game->whodun->texid);
   struct whodun_suspect *suspect=g.game->whodun->suspectv;
   int i=g.game->whodun->suspectc;
+  int col=0,row=0,bx=bx0,by=by0;
   for (;i-->0;suspect++) {
-    if (bx>=xstop) {
-      bx=bx0;
-      by+=spacing;
-    }
     if (suspect->visited) {
       graf_tile(&g.graf,bx,by,suspect->tileid,0);
     }
-    bx+=spacing;
+    bx+=COLW;
+    if (++col>=COLC) {
+      col=0;
+      row++;
+      bx=bx0;
+      by+=ROWH;
+    }
   }
   
   // And once more with the mystery icon and cross-out.
   bx=bx0;
   by=by0;
+  col=row=0;
   graf_set_image(&g.graf,RID_image_sprites);
   for (suspect=g.game->whodun->suspectv,i=0;i<g.game->whodun->suspectc;i++,suspect++) {
-    if (bx>=xstop) {
-      bx=bx0;
-      by+=spacing;
-    }
     if (!suspect->visited) {
       graf_tile(&g.graf,bx,by,0x11,0);
     }
     if (suspect->crossout) {
       graf_tile(&g.graf,bx,by,0x12,0);
     }
-    if (i==EXTRA->selp) {
-      int penx=bx;
-      uint8_t xform=0;
-      if (suspect->crossout) { // eraser side down, if already crossed out, and on the left.
-        xform=EGG_XFORM_YREV;
-        penx-=10;
-      } else {
-        penx+=10;
-      }
-      graf_tile(&g.graf,penx,by-11,0x13,xform);
+    bx+=COLW;
+    if (++col>=COLC) {
+      col=0;
+      row++;
+      bx=bx0;
+      by+=ROWH;
     }
-    bx+=spacing;
   }
   
-  // Details if we have any.
-  if (EXTRA->texw) {
-    graf_set_input(&g.graf,EXTRA->texid);
-    graf_decal(&g.graf,x+10,y+40,0,0,EXTRA->texw,EXTRA->texh);
+  // Then the cursor on top of it all.
+  // Don't render if negative, but DO render if above the suspect count.
+  // That's possible if the suspect count is not a multiple of 3.
+  if (EXTRA->selp>=0) {
+    int penx=EXTRA->selp%COLC;
+    int peny=EXTRA->selp/COLC;
+    penx=bx0+penx*COLW;
+    peny=by0+peny*ROWH-11;
+    uint8_t xform=0;
+    suspect=(EXTRA->selp<g.game->whodun->suspectc)?(g.game->whodun->suspectv+EXTRA->selp):0;
+    if (suspect&&suspect->crossout) {
+      penx-=10;
+      xform=EGG_XFORM_YREV;
+    } else {
+      penx+=10;
+    }
+    graf_tile(&g.graf,penx,peny,0x13,xform);
   }
 }
 
@@ -212,10 +230,12 @@ static void _suspects_render(struct page *page,int x,int y,int w,int h) {
  */
  
 int page_suspects_init(struct page *page,struct modal *owner) {
+  if (!g.game||!g.game->whodun) return -1;
   page->title_tileid=0x47;
   page->owner=owner;
   if (!(page->extra=calloc(1,sizeof(struct suspects_extra)))) return -1;
   EXTRA->selp=-1;
+  EXTRA->rowc=(g.game->whodun->suspectc+COLC-1)/COLC;
   
   page->del=_suspects_del;
   page->move=_suspects_move;

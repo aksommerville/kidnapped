@@ -87,7 +87,7 @@ struct whodun {
 };
 
 struct whodun_config {
-  int suspectc; // 2..46
+  int suspectc; // 2..46. The suspects page can show 24 but it's tight. Recommended limit 21.
   int use_liars;
 };
 
