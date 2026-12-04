@@ -8,6 +8,8 @@ struct sprite_hero {
   int push_in_progress;
   int action;
   int action_spriteid;
+  int indx,indy; // Tracks dpad state.
+  int facedx,facedy; // Most recent motion. Never zero.
 };
 
 #define SPRITE ((struct sprite_hero*)sprite)

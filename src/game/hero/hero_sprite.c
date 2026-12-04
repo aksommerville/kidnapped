@@ -10,19 +10,68 @@ static void _hero_del(struct sprite *sprite) {
  */
  
 static int _hero_init(struct sprite *sprite) {
+  SPRITE->facedx=1; // Natural orientation.
   return 0;
 }
 
-/* Move.
+/* Check for motion.
  */
  
-static void hero_move(struct sprite *sprite,double dx,double dy) {
-  if (sprite_move(sprite,dx,dy)) {
-    // OK, moving.
-  } else if (sprite_fudge_off_axis(sprite,dx,dy)) {
-    // OK, sliding into place.
-  } else {
-    //TODO bump activities
+static void hero_update_motion(struct sprite *sprite,double elapsed) {
+
+  // Zero unless we set it during the actual move later.
+  SPRITE->push_in_progress=0;
+  
+  // Collect new input state.
+  int nindx=0,nindy=0;
+  switch (g.input&(EGG_BTN_LEFT|EGG_BTN_RIGHT)) {
+    case EGG_BTN_LEFT: nindx=-1; break;
+    case EGG_BTN_RIGHT: nindx=1; break;
+  }
+  switch (g.input&(EGG_BTN_UP|EGG_BTN_DOWN)) {
+    case EGG_BTN_UP: nindy=-1; break;
+    case EGG_BTN_DOWN: nindy=1; break;
+  }
+  
+  // Changes to input state may change (faced).
+  if ((nindx!=SPRITE->indx)||(nindy!=SPRITE->indy)) {
+    // An axis changes to something nonzero, face that way.
+    if (nindx&&(nindx!=SPRITE->indx)) { SPRITE->facedx=nindx; SPRITE->facedy=0; }
+    else if (nindy&&(nindy!=SPRITE->indy)) { SPRITE->facedx=0; SPRITE->facedy=nindy; }
+    // An axis goes from nonzero to zero with the other nonzero, face the nonzero way.
+    else if (!nindx&&SPRITE->indx&&nindy) { SPRITE->facedx=0; SPRITE->facedy=nindy; }
+    else if (!nindy&&SPRITE->indy&&nindx) { SPRITE->facedx=nindx; SPRITE->facedy=0; }
+    // Change my transform to match facedx.
+    if (SPRITE->facedx<0) sprite->xform=EGG_XFORM_XREV;
+    else if (SPRITE->facedx>0) sprite->xform=0;
+    SPRITE->indx=nindx;
+    SPRITE->indy=nindy;
+  }
+  
+  // If no motion was requested, we're done.
+  if (!SPRITE->indx&&!SPRITE->indy) return;
+  
+  //TODO animation
+  
+  // Zero the context action. While moving, it needs to get rediscovered each frame.
+  SPRITE->action=0;
+  SPRITE->action_spriteid=0;
+  
+  // Effect the motion.
+  const double speed=6.0*elapsed;
+  if (SPRITE->indx) {
+    if (!sprite_move(sprite,speed*SPRITE->indx,0.0)) {
+      if (!SPRITE->indy) {
+        sprite_fudge_off_axis(sprite,speed*SPRITE->indx,0.0);
+      }
+    }
+  }
+  if (SPRITE->indy) {
+    if (!sprite_move(sprite,0.0,speed*SPRITE->indy)) {
+      if (!SPRITE->indx) {
+        sprite_fudge_off_axis(sprite,0.0,speed*SPRITE->indy);
+      }
+    }
   }
 }
 
@@ -30,27 +79,7 @@ static void hero_move(struct sprite *sprite,double dx,double dy) {
  */
 
 static void _hero_update(struct sprite *sprite,double elapsed) {
-  SPRITE->push_in_progress=0;
-  const double walkspeed=6.0;
-  int stilly=0,stillx=0;
-  int restore_action=SPRITE->action;
-  SPRITE->action=0;
-  switch (g.input&(EGG_BTN_UP|EGG_BTN_DOWN)) {
-    case EGG_BTN_UP: hero_move(sprite,0.0,-walkspeed*elapsed); break;
-    case EGG_BTN_DOWN: hero_move(sprite,0.0,walkspeed*elapsed); break;
-    default: stilly=1; break;
-  }
-  switch (g.input&(EGG_BTN_LEFT|EGG_BTN_RIGHT)) {
-    case EGG_BTN_LEFT: sprite->xform=EGG_XFORM_XREV; hero_move(sprite,-walkspeed*elapsed,0.0); break;
-    case EGG_BTN_RIGHT: sprite->xform=0; hero_move(sprite,walkspeed*elapsed,0.0); break;
-    default: stillx=1; break;
-  }
-  if (stillx&&stilly) {
-    // Not walking.
-    SPRITE->action=restore_action;
-  } else {
-    //TODO Animate.
-  }
+  hero_update_motion(sprite,elapsed);
 }
 
 /* Bump.
