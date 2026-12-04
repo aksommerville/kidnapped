@@ -123,4 +123,6 @@ struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct
 
 int sprite_witness_get_suspectid(const struct sprite *sprite);
 
+void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int writer_spriteid);
+
 #endif

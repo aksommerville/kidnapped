@@ -32,15 +32,20 @@ static void _dialogue_del(struct modal *modal) {
 static void dialogue_position_screen_pixels(struct modal *modal,int x,int y) {
   const int xmargin=2;
   const int yoffset=-11;
-  MODAL->texy=y+yoffset-MODAL->texh;
+  // Even if the text is empty, we need some amount of blank space. Enforce a minimum.
+  int effw=MODAL->texw;
+  int effh=MODAL->texh;
+  if (effw<60) effw=60;
+  if (effh<9) effh=9;
+  MODAL->texy=y+yoffset-effh;
   if (MODAL->texy<0) MODAL->texy=y+yoffset;
-  MODAL->texx=x-(MODAL->texw>>1);
+  MODAL->texx=x-(effw>>1);
   if (MODAL->texx<xmargin) MODAL->texx=xmargin;
-  else if (MODAL->texx+MODAL->texw>FBW-xmargin) MODAL->texx=FBW-xmargin-MODAL->texw;
+  else if (MODAL->texx+effw>FBW-xmargin) MODAL->texx=FBW-xmargin-effw;
   MODAL->boxx=MODAL->texx-2;
   MODAL->boxy=MODAL->texy-2;
-  MODAL->boxw=MODAL->texw+4;
-  MODAL->boxh=MODAL->texh+3;
+  MODAL->boxw=effw+4;
+  MODAL->boxh=effh+3;
 }
 
 static void dialogue_position_default(struct modal *modal) {

@@ -237,7 +237,7 @@ static int game_generate_sprites(struct game *game) {
   if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
   
   //XXX And a box to test sprite-on-sprite physics
-  if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_box,0,0,0,0))) return -1;
+  if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_chalkboard,0,0,0,0))) return -1;
   
   /* Spawn a sprite for each suspect.
    */

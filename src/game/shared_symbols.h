@@ -40,9 +40,11 @@
 #define NS_sprtype_dummy      0 /* (u32)0 */
 #define NS_sprtype_hero       1 /* (u32)0 */
 #define NS_sprtype_witness    2 /* (u16:suspectid)0 (u16)0 */
+#define NS_sprtype_chalkboard 3 /* (u32)0 */
 #define FOR_EACH_SPRTYPE \
   _(dummy) \
   _(hero) \
-  _(witness)
+  _(witness) \
+  _(chalkboard)
 
 #endif

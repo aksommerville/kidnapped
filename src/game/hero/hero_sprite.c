@@ -99,7 +99,8 @@ static void _hero_bump(struct sprite *sprite,struct sprite *other,int my_initiat
     sprite_fudge_off_axis(other,dx,dy); // We are going to fudge due to the blocked move; fudge the pumpkin too.
     SPRITE->push_in_progress=0;
     
-  } else if (other->type->get_context_action) {
+  }
+  if (other->type->get_context_action) {
     if (SPRITE->action=other->type->get_context_action(other,sprite)) {
       SPRITE->action_spriteid=other->spriteid;
     } else {
@@ -125,6 +126,7 @@ void hero_render_post(struct sprite *sprite,int x,int y) {
   switch (SPRITE->action) {
     case 92: tileid=0x22; break; // Talk
     case 93: tileid=0x24; break; // Shake
+    case 113: tileid=0x27; break; // Read
   }
   if (tileid) {
     graf_tile(&g.graf,x,y-NS_sys_tilesize,tileid,0);
