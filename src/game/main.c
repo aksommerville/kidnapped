@@ -36,8 +36,6 @@ int egg_client_init() {
   srand_auto();
 
   //TODO Hello
-  egg_play_song(1,RID_song_bananaconda,1,0.500,0.0);
-  //egg_play_song(1,RID_song_dust_devil,1,0.500,0.0);
   //if (!(g.game=game_new())) return -1;
   
   /* XXX Dump the generated whodun.
@@ -129,4 +127,13 @@ void egg_client_render() {
   }
   modals_render(bgpresent);
   graf_flush(&g.graf);
+}
+
+/* Audio support.
+ */
+ 
+void play_song(int rid) {
+  if (rid==g.song_playing) return;
+  g.song_playing=rid;
+  egg_play_song(1,rid,1,0.500,0.0);
 }

@@ -42,12 +42,15 @@ int modals_update(double elapsed);
 void modals_render(int bgpresent);
 int modals_will_overwrite_framebuffer();
 
+void modals_drop_all();
+
 /* Types.
  ******************************************************************************/
  
 extern const struct modal_type modal_type_hello;
 extern const struct modal_type modal_type_pause;
 extern const struct modal_type modal_type_dialogue;
+extern const struct modal_type modal_type_gameover;
 
 /* "page" is used by modal_type_pause, for the sub-content.
  */
@@ -58,7 +61,8 @@ struct page {
   void (*del)(struct page *page);
   void (*move)(struct page *page,int dx,int dy);
   void (*activate)(struct page *page);
-  void (*unfocus)(struct page *page);
+  void (*unfocus)(struct page *page); // Lose input focus.
+  void (*focus)(struct page *page); // Come into view. NOT the reverse of focus exactly.
   void (*update)(struct page *page,double elapsed);
   void (*render)(struct page *page,int x,int y,int w,int h);
 };
@@ -68,6 +72,7 @@ int page_system_init(struct page *page,struct modal *owner);
 int page_map_init(struct page *page,struct modal *owner);
 int page_clues_init(struct page *page,struct modal *owner);
 int page_suspects_init(struct page *page,struct modal *owner);
+int page_accuse_init(struct page *page,struct modal *owner);
 void modal_pause_focus_page_list(struct modal *modal);
 void modal_pause_dismiss(struct modal *modal);
 
@@ -84,5 +89,11 @@ struct modal_args_dialogue {
 };
 
 struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);
+
+/* Leave (g.game) and especially (g.game->whodun) in scope during gameover.
+ */
+struct modal_args_gameover {
+  int suspectid_arrested;
+};
 
 #endif

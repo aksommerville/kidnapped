@@ -85,3 +85,11 @@ const struct sprite_type sprite_type_witness={
   .context_action=_witness_context_action,
   .render=_witness_render,
 };
+
+/* Public accessors.
+ */
+ 
+int sprite_witness_get_suspectid(const struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return 0;
+  return SPRITE->suspectid;
+}

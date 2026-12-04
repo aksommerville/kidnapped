@@ -31,6 +31,7 @@ extern struct g {
   struct map *mapv;
   int mapc,mapa;
   int framec;
+  int song_playing;
   
   // The game is not a modal. Maybe it should be? But main.c treats it as a general no-modals fallback.
   struct game *game; // Corresponds to one campaign of play. Globals, etc. Does not exist at Hello.
@@ -41,5 +42,7 @@ extern struct g {
 int res_init();
 int res_search(int tid,int rid);
 int res_get(void *dstpp,int tid,int rid);
+
+void play_song(int rid);
 
 #endif

@@ -300,6 +300,8 @@ struct game *game_new() {
     return 0;
   }
   
+  play_song(RID_song_bananaconda);
+  
   return game;
 }
 
@@ -341,4 +343,34 @@ int game_record_clue(struct game *game,const char *src,int srcc,int spriteid) {
   replace->c=srcc;
   replace->spriteid=spriteid;
   return 1;
+}
+
+/* Is the hero looking at a suspect?
+ */
+ 
+static int is_suspect(struct sprite *sprite,void *userdata) {
+  if (sprite->type==&sprite_type_witness) return 1;
+  return 0;
+}
+ 
+struct whodun_suspect *game_get_fingered_suspect(struct game *game) {
+  if (!game) return 0;
+  struct sprite *sprite=game_get_fingered_sprite(game,is_suspect,0);
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return 0;
+  int suspectid=sprite_witness_get_suspectid(sprite);
+  return whodun_suspect_by_id(game->whodun,suspectid);
+}
+
+struct sprite *game_get_fingered_sprite(struct game *game,int (*filter)(struct sprite *sprite,void *userdata),void *userdata) {
+  if (!game) return 0;
+  struct sprite **p=game->spritev;
+  int i=game->spritec;
+  for (;i-->0;p++) {
+    struct sprite *sprite=*p;
+    if (sprite->defunct) continue;
+    if (sprite->type==&sprite_type_hero) {
+      return sprite_hero_looking_at(sprite,filter,userdata);
+    }
+  }
+  return 0;
 }

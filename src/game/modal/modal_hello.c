@@ -20,6 +20,7 @@ static int _hello_init(struct modal *modal,const void *args,int argslen) {
   modal->opaque=1;
   modal->capture=1;
   MODAL->blackout=1;
+  play_song(RID_song_dust_devil);
   return 0;
 }
 
@@ -49,7 +50,7 @@ static void _hello_update(struct modal *modal,double elapsed) {
  */
  
 static void _hello_render(struct modal *modal) {
-  graf_fill_rect(&g.graf,0,0,FBW,FBH,0x800000ff);//TODO
+  graf_fill_rect(&g.graf,0,0,FBW,FBH,0x804000ff);//TODO
 }
 
 /* Type definition.

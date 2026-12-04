@@ -1,9 +1,10 @@
 #include "hero_internal.h"
 
-/* Populate (action,action_spriteid) if there's something actionable in front of us.
+/* Am I looking at some sprite?
  */
  
-static void hero_force_action_context(struct sprite *sprite) {
+struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct sprite *sprite,void *userdata),void *userdata) {
+  if (!sprite||(sprite->type!=&sprite_type_hero)) return 0;
   double x=sprite->x+SPRITE->facedx;
   double y=sprite->y+SPRITE->facedy;
   struct sprite **otherp=sprite->game->spritev;
@@ -11,15 +12,30 @@ static void hero_force_action_context(struct sprite *sprite) {
   for (;i-->0;otherp++) {
     struct sprite *other=*otherp;
     if (other->defunct) continue;
+    if (other==sprite) continue;
     double dx=other->x-x;
     if ((dx<-0.400)||(dx>0.400)) continue;
     double dy=other->y-y;
     if ((dy<-0.400)||(dy>0.400)) continue;
-    if (!other->type->get_context_action) continue;
-    if (SPRITE->action=other->type->get_context_action(other,sprite)) {
-      SPRITE->action_spriteid=other->spriteid;
-      return;
-    }
+    if (filter&&!filter(other,userdata)) continue;
+    return other;
+  }
+  return 0;
+}
+
+/* Populate (action,action_spriteid) if there's something actionable in front of us.
+ */
+ 
+static int possible_context(struct sprite *sprite,void *userdata) {
+  if (!sprite->type->get_context_action) return 0;
+  return 1;
+}
+ 
+static void hero_force_action_context(struct sprite *sprite) {
+  struct sprite *other=sprite_hero_looking_at(sprite,possible_context,0);
+  if (!other||!other->type->get_context_action) return;
+  if (SPRITE->action=other->type->get_context_action(other,sprite)) {
+    SPRITE->action_spriteid=other->spriteid;
   }
 }
 

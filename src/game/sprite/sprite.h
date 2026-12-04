@@ -119,5 +119,8 @@ FOR_EACH_SPRTYPE
 
 void hero_render_post(struct sprite *sprite,int x,int y);
 void hero_trigger_action(struct sprite *sprite);
+struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct sprite *sprite,void *userdata),void *userdata);
+
+int sprite_witness_get_suspectid(const struct sprite *sprite);
 
 #endif

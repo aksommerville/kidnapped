@@ -4,7 +4,7 @@
 #define BGCOLC 15
 #define BGROWC 11
 
-#define PAGE_LIMIT 5
+#define PAGE_LIMIT 6
 
 struct modal_pause {
   struct modal hdr;
@@ -20,10 +20,13 @@ struct modal_pause {
 
 #define MODAL ((struct modal_pause*)modal)
 
+static int g_pause_pagep=0; // to preserve across visits
+
 /* Cleanup.
  */
  
 static void _pause_del(struct modal *modal) {
+  g_pause_pagep=MODAL->pagep;
   struct page *page=MODAL->pagev;
   int i=MODAL->pagec;
   for (;i-->0;page++) if (page->del) page->del(page);
@@ -39,6 +42,7 @@ static int _pause_init(struct modal *modal,const void *args,int argslen) {
   MODAL->transition=1;
   MODAL->blotter=0.0;
   MODAL->have_focus=1;
+  MODAL->pagep=g_pause_pagep;
   
   /* (bgvtxv) starts in its final positions.
    * When we scroll in or out, render adjusts them and cleans up after itself.
@@ -72,7 +76,17 @@ static int _pause_init(struct modal *modal,const void *args,int argslen) {
     if (page_map_init(MODAL->pagev+MODAL->pagec++,modal)<0) return -1;
   }
   if (MODAL->pagec<PAGE_LIMIT) {
+    if (page_accuse_init(MODAL->pagev+MODAL->pagec++,modal)<0) return -1;
+  }
+  if (MODAL->pagec<PAGE_LIMIT) {
     if (page_system_init(MODAL->pagev+MODAL->pagec++,modal)<0) return -1;
+  }
+  
+  /* Tell the initial page about its focus.
+   */
+  if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
+    struct page *page=MODAL->pagev+MODAL->pagep;
+    if (page->focus) page->focus(page);
   }
   
   return 0;
@@ -95,6 +109,10 @@ static void pause_move(struct modal *modal,int dx,int dy) {
       MODAL->pagep+=dy;
       if (MODAL->pagep<0) MODAL->pagep=MODAL->pagec-1;
       else if (MODAL->pagep>=MODAL->pagec) MODAL->pagep=0;
+      if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
+        struct page *page=MODAL->pagev+MODAL->pagep;
+        if (page->focus) page->focus(page);
+      }
     }
   } else {
     if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
@@ -111,6 +129,13 @@ static void pause_move(struct modal *modal,int dx,int dy) {
  
 static void pause_activate(struct modal *modal) {
   if (MODAL->have_focus) {
+    // If the focussed page has an (activate) hook but no (move), trigger it. eg accuse.
+    if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
+      struct page *page=MODAL->pagev+MODAL->pagep;
+      if (page->activate&&!page->move) {
+        page->activate(page);
+      }
+    }
   } else if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
     struct page *page=MODAL->pagev+MODAL->pagep;
     if (page->activate) {
@@ -123,7 +148,18 @@ static void pause_activate(struct modal *modal) {
  */
  
 static void pause_cancel(struct modal *modal) {
-  if (MODAL->have_focus) return;
+
+  if (MODAL->have_focus) {
+    // If the focussed page has an (activate) and (unfocus) hook but no (move), trigger it. eg accuse.
+    if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
+      struct page *page=MODAL->pagev+MODAL->pagep;
+      if (page->activate&&page->unfocus&&!page->move) {
+        page->unfocus(page);
+      }
+    }
+    return;
+  }
+
   if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
     struct page *page=MODAL->pagev+MODAL->pagep;
     if (page->unfocus) page->unfocus(page);

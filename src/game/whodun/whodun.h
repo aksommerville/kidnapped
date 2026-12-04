@@ -96,6 +96,7 @@ void whodun_del(struct whodun *whodun);
 struct whodun *whodun_new(const struct whodun_config *config);
 
 struct whodun_suspect *whodun_suspect_by_id(struct whodun *whodun,int suspectid);
+int whodun_count_unvisited_suspects(const struct whodun *whodun);
 
 /* Produce some text ready for display, for a given speaker.
  * (variation) depends on (speaker->trick):

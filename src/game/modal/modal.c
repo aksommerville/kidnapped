@@ -55,6 +55,13 @@ struct modal *topmost_modal_of_type(const struct modal_type *type) {
   return 0;
 }
 
+void modals_drop_all() {
+  int i=g.modalc;
+  while (i-->0) {
+    g.modalv[i]->defunct=1;
+  }
+}
+
 /* Update entire modal stack.
  */
 

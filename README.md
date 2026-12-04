@@ -56,7 +56,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
  - [ ] Fruit-bearing trees. Inventory.
  - [ ] Victim, and trigger completion.
- - [ ] Instead of telling the victim who done it, trigger completion from the pause menu while looking at the suspect.
+ - [x] Instead of telling the victim who done it, trigger completion from the pause menu while looking at the suspect.
  
  - [x] Dialogue modal.
  - [ ] Pause modal.
@@ -64,6 +64,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - - [x] Auto-generated map.
  - - [x] All clues.
  - - [ ] Inventory.
+ - - [ ] System: Main menu, quit. Audio levels? Input? Cheats?
  - [ ] Hello modal. Choose difficulty.
  - [x] Music.
  - [ ] Sound effects.
@@ -71,5 +72,5 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] "The kidnapper is not wearing none shoes."
  - [ ] Randomize suspect colors a little, and make them prettier.
  - [x] Second-chance context trigger if nothing armed.
- - [ ] Suspects page: Do a 2-dimensional layout of suspects.
- - [ ] Preserve page selection in pause modal across visits.
+ - [x] Suspects page: Do a 2-dimensional layout of suspects.
+ - [x] Preserve page selection in pause modal across visits.

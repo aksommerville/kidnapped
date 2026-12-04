@@ -69,4 +69,10 @@ void game_render(struct game *game);
  */
 int game_record_clue(struct game *game,const char *src,int srcc,int spriteid);
 
+/* If the hero is looking at a suspect, and suspect is visited, return them.
+ * Also a more generic version for any sprite.
+ */
+struct whodun_suspect *game_get_fingered_suspect(struct game *game);
+struct sprite *game_get_fingered_sprite(struct game *game,int (*filter)(struct sprite *sprite,void *userdata),void *userdata);
+
 #endif

@@ -191,3 +191,14 @@ struct whodun_suspect *whodun_suspect_by_id(struct whodun *whodun,int suspectid)
   }
   return 0;
 }
+
+int whodun_count_unvisited_suspects(const struct whodun *whodun) {
+  if (!whodun) return 0;
+  int c=0;
+  struct whodun_suspect *suspect=whodun->suspectv;
+  int i=whodun->suspectc;
+  for (;i-->0;suspect++) {
+    if (!suspect->visited) c++;
+  }
+  return c;
+}
