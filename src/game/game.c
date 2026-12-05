@@ -272,7 +272,7 @@ static int game_generate_sprites(struct game *game) {
     struct gmap *gmap=game->gmap+sy*game->gmapw+sx;
     if (sprite->type==&sprite_type_witness) {
       gmap->features|=GMAP_FEATURE_MAN;
-    } else if (0) { //TODO if tree
+    } else if (sprite->type==&sprite_type_tree) {
       gmap->features|=GMAP_FEATURE_TREE;
     }
   }

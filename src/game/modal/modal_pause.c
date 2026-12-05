@@ -172,6 +172,8 @@ static void pause_cancel(struct modal *modal) {
  
 static void _pause_update(struct modal *modal,double elapsed) {
 
+  if (g.game) g.game->playtime+=elapsed;
+
   if (MODAL->transition>0) {
     if ((MODAL->blotter+=3.000*elapsed)>=1.0) {
       MODAL->blotter=1.0;

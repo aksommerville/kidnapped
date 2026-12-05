@@ -126,6 +126,29 @@ void egg_client_render() {
     bgpresent=1;
   }
   modals_render(bgpresent);
+  
+  /* Clock is special. I want to draw it above any modals, so users understand it keeps running.
+   * Don't draw if there's a gameover or hello modal in play. (g.game) can exist at those times.
+   */
+  if (g.game&&!modals_should_suppress_clock()) {
+    int ms=(int)(g.game->playtime*1000.0);
+    if (ms<0) ms=0;
+    int sec=ms/1000; ms%=1000;
+    int min=sec/60; sec%=60;
+    if (min>99) {
+      sec=min=99;
+      ms=999;
+    }
+    graf_set_image(&g.graf,RID_image_fonttiles);
+    int x=FBW-8;
+    int y=FBH-8;
+    graf_tile(&g.graf,x,y,'0'+sec%10,0); x-=8;
+    graf_tile(&g.graf,x,y,'0'+sec/10,0); x-=8;
+    if (ms<750) graf_tile(&g.graf,x,y,':',0); x-=8;
+    graf_tile(&g.graf,x,y,'0'+min%10,0); x-=8;
+    if (min>=10) graf_tile(&g.graf,x,y,'0'+min/10,0);
+  }
+  
   graf_flush(&g.graf);
 }
 

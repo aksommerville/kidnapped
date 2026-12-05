@@ -5,6 +5,8 @@
  
 void game_update(struct game *game,double elapsed) {
 
+  game->playtime+=elapsed;
+
   /* Run the sprites.
    */
   sprites_update(game,elapsed);

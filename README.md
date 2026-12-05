@@ -35,7 +35,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Fruit-bearing trees. Inventory.
  - [x] Collect inventory.
  - [ ] Use inventory via pause modal.
- - [ ] Clock.
+ - [x] Clock.
  - [ ] Enum-input modal.
  - [ ] Text-input modal.
  - [x] Ensure a sprite can be both pushable and actionable, the chalkboard will be both. Pretty sure that's not possible yet.
@@ -59,8 +59,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Gameover modal.
  - [ ] Sound effects.
  - [ ] It's easy to push things such that you can't get them back out, or even to block off doorways sometimes. Need to mitigate somehow.
- - - [ ] Anything pushable should be spawned from some machine, and spawning kills the previous one.
- - - [ ] Better yet: Have chalkboards grow on trees. But unlike Thing Trees, they'll kill the previous instead of declining to drop one.
+ - - [x] Anything pushable should be spawned from some machine, and spawning kills the previous one.
+ - - [x] Better yet: Have chalkboards grow on trees. But unlike Thing Trees, they'll kill the previous instead of declining to drop one.
  - - [ ] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
  
  - Nice to have.

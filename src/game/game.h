@@ -59,6 +59,8 @@ struct game {
    */
   int thingv[THING_LIMIT];
   int thingc;
+  
+  double playtime;
 };
 
 void game_del(struct game *game);

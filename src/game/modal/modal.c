@@ -62,6 +62,16 @@ void modals_drop_all() {
   }
 }
 
+int modals_should_suppress_clock() {
+  int i=g.modalc;
+  while (i-->0) {
+    struct modal *modal=g.modalv[i];
+    if (modal->type==&modal_type_hello) return 1;
+    if (modal->type==&modal_type_gameover) return 1;
+  }
+  return 0;
+}
+
 /* Update entire modal stack.
  */
 

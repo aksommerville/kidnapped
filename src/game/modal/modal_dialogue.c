@@ -93,6 +93,8 @@ static int _dialogue_init(struct modal *modal,const void *args,int argslen) {
  
 static void _dialogue_update(struct modal *modal,double elapsed) {
 
+  if (g.game) g.game->playtime+=elapsed;
+
   if (MODAL->transition>0) {
     if ((MODAL->blotter+=2.000*elapsed)>=1.0) MODAL->blotter=1.0;
   } else if (MODAL->transition<0) {

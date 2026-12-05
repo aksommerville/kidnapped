@@ -32,6 +32,7 @@ struct modal *modal_new(const struct modal_type *type,const void *args,int argsl
 struct modal *modal_spawn(const struct modal_type *type,const void *args,int argslen);
 
 struct modal *topmost_modal_of_type(const struct modal_type *type);
+int modals_should_suppress_clock();
 
 /* Updating returns >0 if a modal was updated.
  * If it returns zero, main should proceed with updating the game.
