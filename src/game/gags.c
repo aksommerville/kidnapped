@@ -57,6 +57,7 @@ static int game_generate_bribes(struct game *game) {
     int fruit_spriteid=fruitv[fruitp];
     struct sprite *witness=witnessv[witnessp];
     fruitc--;
+    witnessc--;
     memmove(fruitv+fruitp,fruitv+fruitp+1,sizeof(int)*(fruitc-fruitp));
     memmove(witnessv+witnessp,witnessv+witnessp+1,sizeof(void*)*(witnessc-witnessp));
     // Apply it.

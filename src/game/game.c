@@ -95,6 +95,7 @@ static int game_generate_gmap(struct game *game,const uint8_t *connv,int colc,in
   int i=colc*rowc;
   for (;i-->0;gmap++,connv++) {
     gmap->doors=*connv;
+    //gmap->visited=1;//XXX temporarily keep it on from the start
   }
   return 0;
 }
@@ -291,25 +292,28 @@ static int game_spawn_password(struct game *game) {
   uint8_t prevdoor=0;
   for (;;) {
     struct gmap *next=gmap;
+    uint8_t nextdoor;
     switch (gmap->doors&~prevdoor) {
-      case 0x40: next-=game->gmapw; break;
-      case 0x10: next--; break;
-      case 0x08: next++; break;
-      case 0x02: next+=game->gmapw; break;
+      case 0x40: next-=game->gmapw; nextdoor=0x02; break;
+      case 0x10: next--;            nextdoor=0x08; break;
+      case 0x08: next++;            nextdoor=0x10; break;
+      case 0x02: next+=game->gmapw; nextdoor=0x40; break;
       default: next=0; break;
     }
     if (!next) break;
-    switch (next->doors&~prevdoor) {
+    switch (next->doors&~nextdoor) {
       case 0x40: case 0x10: case 0x08: case 0x02: break; // Next is a 2-door, cool.
       default: next=0; break; // Stop.
     }
     if (!next) break;
     switch (gmap->doors&~prevdoor) {
-      case 0x40: gmap=next; screeny--; prevdoor=0x02; break;
-      case 0x10: gmap=next; screenx--; prevdoor=0x08; break;
-      case 0x08: gmap=next; screenx++; prevdoor=0x10; break;
-      case 0x02: gmap=next; screeny++; prevdoor=0x40; break;
+      case 0x40: screeny--; break;
+      case 0x10: screenx--; break;
+      case 0x08: screenx++; break;
+      case 0x02: screeny++; break;
     }
+    gmap=next;
+    prevdoor=nextdoor;
   }
   
   /* And that's about it.

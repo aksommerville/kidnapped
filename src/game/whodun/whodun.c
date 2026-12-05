@@ -168,8 +168,8 @@ struct whodun *whodun_new(const struct whodun_config *config) {
   if (!whodun) return 0;
   
   // In case I need to replay a scenario. I did lose once and not sure where I went wrong. When that happens again, we can diagnose it.
+  //srand(0x4ffc9478);
   uint32_t seed=get_rand_seed();
-  //srand(0xdf960280);
   fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
   
   if (whodun_generate_puzzle(whodun,config)<0) {
