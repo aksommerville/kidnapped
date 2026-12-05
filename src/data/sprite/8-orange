@@ -2,3 +2,4 @@ image image:sprites
 tile 104 0
 type (u16:sprtype)thing
 layer (u16)100
+eat "Gained\u00202\u0020HP."

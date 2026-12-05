@@ -31,6 +31,7 @@ struct modal *modal_new(const struct modal_type *type,const void *args,int argsl
 
 struct modal *modal_spawn(const struct modal_type *type,const void *args,int argslen);
 
+struct modal *topmost_modal();
 struct modal *topmost_modal_of_type(const struct modal_type *type);
 int modals_should_suppress_clock();
 
@@ -52,6 +53,8 @@ extern const struct modal_type modal_type_hello;
 extern const struct modal_type modal_type_pause;
 extern const struct modal_type modal_type_dialogue;
 extern const struct modal_type modal_type_gameover;
+extern const struct modal_type modal_type_enum;
+extern const struct modal_type modal_type_text;
 
 /* "page" is used by modal_type_pause, for the sub-content.
  */
@@ -87,6 +90,8 @@ struct modal_args_dialogue {
   const char *caption;
   int captionc;
   uint32_t captioncolor;
+  int skip_fade_in;
+  int skip_fade_out;
 };
 
 struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);
@@ -96,5 +101,25 @@ struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *su
 struct modal_args_gameover {
   int suspectid_arrested;
 };
+
+struct modal_args_enum {
+  int prompt_strix; // Zero is perfectly sensible.
+  const struct text_insertion *prompt_insv;
+  int prompt_insc;
+  void (*cb)(struct modal *modal,int result); // result is strix or 0 if cancelled
+  void *userdata;
+};
+
+int modal_enum_add_option(struct modal *modal,int strix,int enable); // There's a hard-coded limit.
+int modal_enum_set_default(struct modal *modal,int strix); // If you don't set, it's the first option.
+void *modal_enum_get_userdata(const struct modal *modal);
+
+struct modal_args_text {
+  int prompt_strix;
+  void (*cb)(struct modal *modal,int result,const char *text,int textc); // result is 0 (cancelled) or 1 (submitted)
+  void *userdata;
+};
+
+void *modal_text_get_userdata(const struct modal *modal);
 
 #endif

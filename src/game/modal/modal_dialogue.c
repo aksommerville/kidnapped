@@ -13,6 +13,7 @@ struct modal_dialogue {
   double blotter; // 0..1
   int ctexid,ctexw,ctexh;
   uint32_t captioncolor;
+  int skip_fade_out;
 };
 
 #define MODAL ((struct modal_dialogue*)modal)
@@ -73,6 +74,7 @@ static int _dialogue_init(struct modal *modal,const void *args,int argslen) {
   
   if (!args||(argslen!=sizeof(struct modal_args_dialogue))) return -1;
   const struct modal_args_dialogue *ARGS=args;
+  MODAL->skip_fade_out=ARGS->skip_fade_out;
   MODAL->bgcolor=ARGS->bgcolor;
   MODAL->texid=font_render_to_texture(0,g.font,ARGS->text,ARGS->textc,WLIMIT,FBH,ARGS->fgcolor);
   egg_texture_get_size(&MODAL->texw,&MODAL->texh,MODAL->texid);
@@ -84,6 +86,11 @@ static int _dialogue_init(struct modal *modal,const void *args,int argslen) {
   else if (ARGS->speakerx>0.0) dialogue_position_world_meters(modal,ARGS->speakerx,ARGS->speakery);
   else if (ARGS->screenx>0) dialogue_position_screen_pixels(modal,ARGS->screenx,ARGS->screeny);
   else dialogue_position_default(modal);
+  
+  if (ARGS->skip_fade_in) {
+    MODAL->transition=0;
+    MODAL->blotter=1.0;
+  }
   
   return 0;
 }
@@ -98,7 +105,7 @@ static void _dialogue_update(struct modal *modal,double elapsed) {
   if (MODAL->transition>0) {
     if ((MODAL->blotter+=2.000*elapsed)>=1.0) MODAL->blotter=1.0;
   } else if (MODAL->transition<0) {
-    if ((MODAL->blotter-=2.000*elapsed)<=0.0) {
+    if (MODAL->skip_fade_out||((MODAL->blotter-=2.000*elapsed)<=0.0)) {
       MODAL->blotter=0.0;
       modal->defunct=1;
       return;

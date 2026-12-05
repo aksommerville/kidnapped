@@ -77,7 +77,11 @@ static void toggle_pause() {
   if (!g.game) return; // Nothing to pause...
   struct modal *modal=topmost_modal_of_type(&modal_type_pause);
   if (modal) {
-    modal_pause_dismiss(modal);
+    if (modal==topmost_modal()) {
+      modal_pause_dismiss(modal);
+    } else {
+      // eg if you have a Things sub-modal open; ignore the Start stroke.
+    }
   } else {
     modal=modal_spawn(&modal_type_pause,0,0);
   }

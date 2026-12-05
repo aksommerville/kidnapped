@@ -5,6 +5,11 @@
 
 struct things_extra {
   int selx,sely;
+  
+  // These three are applicable during the modal callback:
+  int thingp_focus;
+  int spriteid_focus;
+  int spriteid_recipient;
 };
 
 #define EXTRA ((struct things_extra*)(page->extra))
@@ -42,6 +47,65 @@ static void _things_move(struct page *page,int dx,int dy) {
   EXTRA->sely=ny;
 }
 
+/* Thing was just eaten.
+ * There is never a reason to eat things, we're just not that kind of game.
+ * But it's a great opportunity to say something funny.
+ */
+ 
+static void describe_thing_consumption(struct page *page,int spriteid) {
+  const void *serial;
+  int serialc=res_get(&serial,EGG_TID_sprite,spriteid);
+  struct cmdlist_reader reader;
+  if (sprite_reader_init(&reader,serial,serialc)>=0) {
+    struct cmdlist_entry entry;
+    while (cmdlist_reader_next(&entry,&reader)>0) {
+      if (entry.opcode==CMD_sprite_eat) {
+        struct modal_args_dialogue args={
+          .text=(char*)entry.arg,
+          .textc=entry.argc,
+          .fgcolor=0xffffffff,
+          .bgcolor=0x000000ff,
+          .skip_fade_in=1,
+        };
+        struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+        return;
+      }
+    }
+  }
+  fprintf(stderr,"no eating text for sprite:%d\n",spriteid);
+}
+
+/* Modal callback.
+ */
+ 
+static int is_giveable(struct sprite *sprite,void *userdata) {
+  if (sprite->type==&sprite_type_witness) return 1;
+  return 0;
+}
+
+static void things_cb_activate(struct modal *modal,int strix) {
+  struct page *page=modal_enum_get_userdata(modal);
+  if (!page) return;
+  switch (strix) {
+    case 116: { // Drop
+        game_thingv_remove(g.game,EXTRA->spriteid_focus);
+      } break;
+    case 117: { // Eat
+        game_thingv_remove(g.game,EXTRA->spriteid_focus);
+        describe_thing_consumption(page,EXTRA->spriteid_focus);
+      } break;
+    case 118: { // Give
+        struct sprite *recipient=sprite_by_id(g.game,EXTRA->spriteid_recipient);
+        if (!recipient) return; // oops
+        if (!recipient->type->give_item) return; // oops
+        int err=recipient->type->give_item(recipient,EXTRA->spriteid_focus);
+        if (err>0) {
+          game_thingv_remove(g.game,EXTRA->spriteid_focus);
+        }
+      } break;
+  }
+}
+
 /* Activate.
  */
  
@@ -54,10 +118,23 @@ static void _things_activate(struct page *page) {
   if (thingp<0) {
     return;
   }
-  int spriteid=g.game->thingv[thingp];
-  //TODO Present a modal: "Give", "Drop", "Cancel"
-  fprintf(stderr,"%s:%d:TODO: Use sprite:%d\n",__FILE__,__LINE__,spriteid);
-  game_thingv_remove(g.game,spriteid);
+  EXTRA->thingp_focus=thingp;
+  EXTRA->spriteid_focus=g.game->thingv[thingp];
+  EXTRA->spriteid_recipient=0;
+  struct sprite *recipient=game_get_fingered_sprite(g.game,is_giveable,0);
+  if (recipient) {
+    EXTRA->spriteid_recipient=recipient->spriteid;
+  }
+  
+  struct modal_args_enum args={
+    .cb=things_cb_activate,
+    .userdata=page,
+  };
+  struct modal *modal=modal_spawn(&modal_type_enum,&args,sizeof(args));
+  if (!modal) return;
+  modal_enum_add_option(modal,116,1); // Drop
+  modal_enum_add_option(modal,117,1); // Eat
+  modal_enum_add_option(modal,118,recipient?1:0); // Give
 }
 
 /* Update.

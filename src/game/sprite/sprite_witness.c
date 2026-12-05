@@ -63,6 +63,29 @@ static void _witness_context_action(struct sprite *sprite,int action,struct spri
   }
 }
 
+static int _witness_give_item(struct sprite *sprite,int spriteid) {
+  const char *text;
+  int textc=text_get_string(&text,1,115); // I don't want.
+  const char *caption=0;
+  int captionc=0;
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  if (suspect) {
+    captionc=text_get_string(&caption,1,suspect->name);
+  }
+  struct modal_args_dialogue args={
+    .text=text,
+    .textc=textc,
+    .speaker=sprite,
+    .bgcolor=0x000000ff,
+    .fgcolor=0xffffffff,
+    .captioncolor=0xffff00ff,
+    .caption=caption,
+    .captionc=captionc,
+    .skip_fade_in=1,
+  };
+  struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+}
+
 /* Render.
  */
  
@@ -83,6 +106,7 @@ const struct sprite_type sprite_type_witness={
   .update=_witness_update,
   .get_context_action=_witness_get_context_action,
   .context_action=_witness_context_action,
+  .give_item=_witness_give_item,
   .render=_witness_render,
 };
 

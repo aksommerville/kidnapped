@@ -26,6 +26,7 @@
 #define CMD_sprite_type        0x22 /* u16:sprtype */
 #define CMD_sprite_layer       0x24 /* u16:layer ; default 100 */
 #define CMD_sprite_solid       0x40 /* s8:l s8:r s8:t s8:b ; Hitbox in pixels from center. */
+#define CMD_sprite_eat         0xe0 /* Text */
 
 #define NS_tilesheet_physics 1
 #define NS_tilesheet_family 0

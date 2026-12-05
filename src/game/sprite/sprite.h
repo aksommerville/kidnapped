@@ -43,6 +43,13 @@ struct sprite_type {
    * Or false if (other) was attempting the motion.
    */
   void (*bump)(struct sprite *sprite,struct sprite *other,int my_initiative,double dx,double dy);
+  
+  /* Implement so the player can give you things via pause menu.
+   * Return >0 if you accept or 0 if you decline.
+   * You are expected to produce some dialogue, if warranted.
+   * If you do produce a modal, skip its fade-in.
+   */
+  int (*give_item)(struct sprite *sprite,int item_spriteid);
 };
 
 /* Sprite instance.

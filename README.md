@@ -34,9 +34,9 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - Necessary before Gags.
  - [x] Fruit-bearing trees. Inventory.
  - [x] Collect inventory.
- - [ ] Use inventory via pause modal.
+ - [x] Use inventory via pause modal.
  - [x] Clock.
- - [ ] Enum-input modal.
+ - [x] Enum-input modal.
  - [ ] Text-input modal.
  - [x] Ensure a sprite can be both pushable and actionable, the chalkboard will be both. Pretty sure that's not possible yet.
  - - ...second-chance trigger works but no visible indicator. ...just a matter of dropping one "else".

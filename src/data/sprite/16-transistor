@@ -2,3 +2,4 @@ image image:sprites
 tile 0x6c 0
 type (u16:sprtype)thing
 layer (u16)100
+eat "Your\u0020compute\u0020capacity\u0020has\u0020increased,\u0020but\u0020not\u0020noticeably."

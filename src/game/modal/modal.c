@@ -45,6 +45,17 @@ struct modal *modal_spawn(const struct modal_type *type,const void *args,int arg
 /* Stack accessors.
  */
  
+struct modal *topmost_modal() {
+  // It's just narrowly not (g.modalv[g.modalc-1]); we need to skip defunct modals.
+  int i=g.modalc;
+  while (i-->0) {
+    struct modal *modal=g.modalv[i];
+    if (modal->defunct) continue;
+    return modal;
+  }
+  return 0;
+}
+ 
 struct modal *topmost_modal_of_type(const struct modal_type *type) {
   int i=g.modalc;
   while (i-->0) {
@@ -90,8 +101,9 @@ int modals_update(double elapsed) {
   for (i=g.modalc;i-->0;) {
     struct modal *modal=g.modalv[i];
     if (modal->defunct) continue;
+    int capture=modal->capture; // Sample (capture) before updating. If they change during the update, we want the before value.
     if (modal->type->update) modal->type->update(modal,elapsed);
-    if (modal->capture) { // Don't update anything below. And tell our caller.
+    if (capture) { // Don't update anything below. And tell our caller.
       result=1;
       break;
     }
