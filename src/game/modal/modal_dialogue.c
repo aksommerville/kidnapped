@@ -161,10 +161,9 @@ const struct modal_type modal_type_dialogue={
 /* Generate modal for a witness's dialogue.
  */
  
-struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness) {
+struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness,int skip_fade_in,int variation) {
 
   // Acquire the text.
-  int variation=0;//TODO
   char msg[256];
   int msgc=whodun_compose_text(
     msg,sizeof(msg),
@@ -193,6 +192,7 @@ struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *su
     .caption=name,
     .captionc=namec,
     .captioncolor=0xffff00ff,
+    .skip_fade_in=skip_fade_in,
   };
   struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
   if (!modal) return 0;

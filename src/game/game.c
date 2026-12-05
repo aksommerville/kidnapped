@@ -402,6 +402,10 @@ static int game_generate_sprites(struct game *game) {
    */
   if (game_spawn_password(game)<0) return -1;
   
+  /* Apply gags.
+   */
+  if (game_generate_gags(game)<0) return -1;
+  
   /* Add sprite features to gmap.
    */
   struct sprite **p=game->spritev;

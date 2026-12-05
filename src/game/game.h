@@ -88,4 +88,6 @@ int game_thingv_search(struct game *game,int rid);
 int game_thingv_add(struct game *game,int rid);
 int game_thingv_remove(struct game *game,int rid);
 
+int game_generate_gags(struct game *game);
+
 #endif

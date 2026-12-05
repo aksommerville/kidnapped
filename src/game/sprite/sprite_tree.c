@@ -207,3 +207,11 @@ const struct sprite_type sprite_type_tree={
   .context_action=_tree_context_action,
   .render=_tree_render,
 };
+
+/* Public accessors.
+ */
+ 
+int sprite_tree_get_fruit_spriteid(const struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_tree)) return 0;
+  return SPRITE->throw_spriteid;
+}

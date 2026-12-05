@@ -6,7 +6,39 @@ int whodun_generate_texture(struct whodun *whodun);
  */
  
 static int whodun_bribe_text(char *dst,int dsta,const struct whodun *whodun,const struct whodun_suspect *speaker,const struct game *game) {
-  return 0;//TODO
+  
+  /* Collect the available clues for this fruit.
+   */
+  #define CANDIDATE_LIMIT 16
+  struct candidate { const char *v; int c; } candidatev[CANDIDATE_LIMIT];
+  int candidatec=0;
+  const void *serial=0;
+  int serialc=res_get(&serial,EGG_TID_sprite,speaker->trick_qual);
+  struct cmdlist_reader reader;
+  if (sprite_reader_init(&reader,serial,serialc)<0) return 0;
+  struct cmdlist_entry cmd;
+  while (cmdlist_reader_next(&cmd,&reader)>0) {
+    if (cmd.opcode==CMD_sprite_clue) {
+      candidatev[candidatec++]=(struct candidate){.v=(char*)cmd.arg,.c=cmd.argc};
+      if (candidatec>=CANDIDATE_LIMIT) break;
+    }
+  }
+  #undef CANDIDATE_LIMIT
+  
+  /* Pick a candidate based on (suspectid).
+   * Not random! It needs to be the same text every time for one suspect.
+   */
+  if (candidatec<1) return 0;
+  int candidatep=speaker->suspectid%candidatec;
+  const char *clue=candidatev[candidatep].v;
+  int cluec=candidatev[candidatep].c;
+  
+  /* Similarly, there are 4 templates to pick from.
+   */
+  int strix=131+(speaker->suspectid*speaker->trick_qual)%4;
+  
+  struct text_insertion ins={.mode='s',.s={.v=clue,.c=cluec}};
+  return text_format_res(dst,dsta,1,strix,&ins,1);
 }
 
 /* "Meet me elsewhere" message.

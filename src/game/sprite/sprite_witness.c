@@ -41,10 +41,11 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
 /* Talk.
  */
  
-static void witness_talk(struct sprite *sprite,struct sprite *hero) {
+static void witness_talk(struct sprite *sprite,struct sprite *hero,int skip_fade_in) {
   struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
   if (!suspect) return;
-  begin_witness_dialogue(sprite->game,suspect,sprite);
+  int variation=0;//TODO
+  begin_witness_dialogue(sprite->game,suspect,sprite,skip_fade_in,variation);
 }
 
 /* Context action.
@@ -56,7 +57,7 @@ static int _witness_get_context_action(struct sprite *sprite,struct sprite *hero
 
 static void _witness_context_action(struct sprite *sprite,int action,struct sprite *hero) {
   switch (action) {
-    case 92: witness_talk(sprite,hero); break;
+    case 92: witness_talk(sprite,hero,0); break;
     default: {
         // (action) might name some inventory, for the bribe gag.
       }
@@ -64,14 +65,22 @@ static void _witness_context_action(struct sprite *sprite,int action,struct spri
 }
 
 static int _witness_give_item(struct sprite *sprite,int spriteid) {
-  const char *text;
-  int textc=text_get_string(&text,1,115); // I don't want.
+
   const char *caption=0;
   int captionc=0;
   struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
   if (suspect) {
     captionc=text_get_string(&caption,1,suspect->name);
   }
+  
+  if (!suspect->satisfied&&(suspect->trick==TRICK_BRIBE)&&(spriteid==suspect->trick_qual)) {
+    suspect->satisfied=1;
+    witness_talk(sprite,sprite->game->hero,1);
+    return 1;
+  }
+  
+  const char *text;
+  int textc=text_get_string(&text,1,115); // I don't want.
   struct modal_args_dialogue args={
     .text=text,
     .textc=textc,

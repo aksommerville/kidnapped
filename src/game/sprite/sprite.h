@@ -140,4 +140,6 @@ int sprite_witness_get_suspectid(const struct sprite *sprite);
 
 void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int writer_spriteid);
 
+int sprite_tree_get_fruit_spriteid(const struct sprite *sprite);
+
 #endif

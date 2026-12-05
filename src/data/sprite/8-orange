@@ -3,3 +3,4 @@ tile 104 0
 type (u16:sprtype)thing
 layer (u16)100
 eat "Gained 2 HP."
+clue "something that doesn't rhyme with anything"

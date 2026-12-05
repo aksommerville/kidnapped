@@ -53,6 +53,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Mind-meld sleeping witnesses.
  
  - Necessary but any order.
+ - [ ] Password troll does not appear to be walking forward corridors. I only see him at leaf rooms, even when a corridor exists. Random seed 0x4ffc9478
  - [x] !!! When a chalkboard changes from fruit to its proper self, you're stuck if you overlap it.
  - [ ] Victim.
  - [ ] Static signs, esp to describe gags.

@@ -3,3 +3,4 @@ tile 0x69 0
 type (u16:sprtype)thing
 layer (u16)100
 eat "That might have been a mistake."
+clue "something that requires very high voltage"

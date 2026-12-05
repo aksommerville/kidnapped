@@ -47,7 +47,7 @@ struct game;
 #define SUSPECTID_STATIC  -3 /* Just a canned string; (propid) is strix. */
 
 #define TRICK_NONE      0 /* Just tell me the clue. */
-#define TRICK_BRIBE     1 /* Must give me something first. */
+#define TRICK_BRIBE     1 /* Must give me something first. qual=spriteid */
 #define TRICK_ELSEWHERE 2 /* Must meet me somewhere else at an appointed time. */
 #define TRICK_SILENCE   3 /* I don't speak; you need to wheel a chalkboard to me. */
 #define TRICK_ABROADISH 4 /* I don't speak English. */

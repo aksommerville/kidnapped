@@ -94,7 +94,7 @@ struct modal_args_dialogue {
   int skip_fade_out;
 };
 
-struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness);
+struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *suspect,struct sprite *witness,int skip_fade_in,int variation);
 
 /* Leave (g.game) and especially (g.game->whodun) in scope during gameover.
  */

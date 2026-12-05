@@ -3,3 +3,4 @@ tile 0x5c 0
 type (u16:sprtype)thing
 layer (u16)100
 eat "Now it's taking pictures of your insides."
+clue "a thing that consumes light"

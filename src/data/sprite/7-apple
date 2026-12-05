@@ -3,3 +3,4 @@ tile 88 0
 type (u16:sprtype)thing
 layer (u16)100
 eat "Gained 2 HP."
+clue "something that Linnaeus called Pyrus malus, but today we call Malus domestica"
