@@ -2,4 +2,4 @@ image image:sprites
 tile 0x5c 0
 type (u16:sprtype)thing
 layer (u16)100
-eat "Now\u0020it's\u0020taking\u0020pictures\u0020of\u0020your\u0020insides."
+eat "Now it's taking pictures of your insides."

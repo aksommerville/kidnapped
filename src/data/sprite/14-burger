@@ -2,4 +2,4 @@ image image:sprites
 tile 0x5b 0
 type (u16:sprtype)thing
 layer (u16)100
-eat "Gained\u00205\u0020HP."
+eat "Gained 5 HP."

@@ -2,4 +2,4 @@ image image:sprites
 tile 0x59 0
 type (u16:sprtype)thing
 layer (u16)100
-eat "You\u0020have\u0020become\u0020more\u0020enlightened."
+eat "You have become more enlightened."
