@@ -50,6 +50,9 @@ static void _fruit_update(struct sprite *sprite,double elapsed) {
     if (SPRITE->dy>=-1.0) { // Going slow, let's finish.
       sprite->defunct=1;
       struct sprite *next=sprite_spawn(sprite->game,sprite->x,sprite->y,SPRITE->next_spriteid,0,0,0,0);
+      if (next) {
+        sprite_force_legal_position(next);
+      }
     }
   } else {
     SPRITE->dy+=6.0*elapsed;

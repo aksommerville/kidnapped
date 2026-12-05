@@ -53,6 +53,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Mind-meld sleeping witnesses.
  
  - Necessary but any order.
+ - [x] !!! When a chalkboard changes from fruit to its proper self, you're stuck if you overlap it.
  - [ ] Victim.
  - [ ] Static signs, esp to describe gags.
  - [ ] Hello modal. Choose difficulty.

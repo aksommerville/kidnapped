@@ -158,3 +158,92 @@ int sprite_fudge_off_axis(struct sprite *sprite,double dx,double dy) {
   }
   return result;
 }
+
+/* Force legal position.
+ */
+ 
+void sprite_force_legal_position(struct sprite *sprite) {
+  if (!sprite||!sprite->solid) return;
+  if (!sprite_collision_exists(sprite,0)) return;
+  /* Not going to bother working out a smart way to do this.
+   * Just iterate on an increasing radius until we find something valid, then stay there.
+   */
+  const struct deltas { double dx,dy; } deltav[8]={
+    {-1.0,-1.0},{0.0,-1.0},{1.0,-1.0},
+    {-1.0,0.0},{1.0,0.0},
+    {-1.0,1.0},{0.0,1.0},{1.0,1.0},
+  };
+  double x0=sprite->x;
+  double y0=sprite->y;
+  double r=0.250;
+  for (;r<=1.5;r+=0.250) {
+    int deltap=rand()&7; // Start from a random delta, so we don't always try the same corner first.
+    int i=8;
+    while (i-->0) {
+      sprite->x=x0+deltav[deltap].dx*r;
+      sprite->y=y0+deltav[deltap].dy*r;
+      if (!sprite_collision_exists(sprite,0)) return;
+      if (++deltap>=8) deltap=0;
+    }
+  }
+  sprite->x=x0;
+  sprite->y=y0;
+  // Didn't find one? OK, kill it.
+  sprite->defunct=1;
+}
+
+/* Check collisions without changing anything.
+ */
+ 
+int sprite_collision_exists(struct sprite *sprite,struct sprite **other_return) {
+  if (other_return) *other_return=0;
+  if (!sprite||!sprite->solid) return 0;
+  double sl=sprite->x+sprite->hbl;
+  double sr=sprite->x+sprite->hbr;
+  double st=sprite->y+sprite->hbt;
+  double sb=sprite->y+sprite->hbb;
+  
+  {
+    const double SMIDGE=0.001;
+    int cola=(int)(sl);
+    int colz=(int)(sr-SMIDGE);
+    int rowa=(int)(st);
+    int rowz=(int)(sb-SMIDGE);
+    if (cola<0) cola=0;
+    if (colz>=sprite->game->w) colz=sprite->game->w-1;
+    if (rowa<0) rowa=0;
+    if (rowz>=sprite->game->h) rowz=sprite->game->h-1;
+    if ((cola<=colz)&&(rowa<=rowz)) {
+      const uint8_t *mrow=sprite->game->map+rowa*sprite->game->w+cola;
+      int row=rowa;
+      for (;row<=rowz;row++,mrow+=sprite->game->w) {
+        const uint8_t *mp=mrow;
+        int col=cola;
+        for (;col<=colz;col++,mp++) {
+          switch (g.physics[*mp]) {
+            case NS_physics_solid: return 1;
+          }
+        }
+      }
+    }
+  }
+  
+  {
+    struct sprite **otherp=sprite->game->spritev;
+    int otheri=sprite->game->spritec;
+    for (;otheri-->0;otherp++) {
+      struct sprite *other=*otherp;
+      if (!other->solid) continue;
+      if (other->defunct) continue;
+      if (other==sprite) continue;
+      if (other->x+other->hbl>=sr) continue;
+      if (other->x+other->hbr<=sl) continue;
+      if (other->y+other->hbt>=sb) continue;
+      if (other->y+other->hbb<=st) continue;
+      if (other_return) *other_return=other;
+      return 1;
+    }
+  }
+  
+  return 0;
+}

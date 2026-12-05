@@ -110,6 +110,14 @@ int sprite_move(struct sprite *sprite,double dx,double dy);
  */
 int sprite_fudge_off_axis(struct sprite *sprite,double dx,double dy);
 
+/* If I'm in a collision, move me somewhere nearby.
+ * If we fail in that, we'll set (defunct).
+ * Non-solid sprites immediately noop.
+ */
+void sprite_force_legal_position(struct sprite *sprite);
+
+int sprite_collision_exists(struct sprite *sprite,struct sprite **other);
+
 /* Specific types.
  ******************************************************************************/
 
