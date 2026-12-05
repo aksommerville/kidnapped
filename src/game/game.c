@@ -191,15 +191,45 @@ static int game_3x3_vacant(const struct game *game,int x,int y) {
   }
   return 1;
 }
+ 
+static int game_5x3_vacant(const struct game *game,int x,int y) {
+  x-=2;
+  y-=1;
+  if ((x<0)||(y<0)||(x>game->w-5)||(y>game->h-3)) return 0;
+  const uint8_t *row=game->map+y*game->w+x;
+  int yi=5;
+  for (;yi-->0;row+=game->w) {
+    if (g.physics[row[0]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[1]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[2]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[3]]!=NS_physics_vacant) return 0;
+    if (g.physics[row[4]]!=NS_physics_vacant) return 0;
+  }
+  return 1;
+}
 
 /* Choose position for a new sprite.
  */
  
-static void game_choose_sprite_position(double *x,double *y,struct game *game) {
+static int game_choose_sprite_position(double *x,double *y,struct game *game,int wide) {
+  double sradius=wide?4.0:2.0;
+  int panic=40;
   for (;;) {
-    int ix=1+rand()%(game->w-2);
-    int iy=1+rand()%(game->h-2);
-    if (!game_3x3_vacant(game,ix,iy)) continue;
+    if (--panic<0) return 0;
+    int ix,iy;
+    if (wide) { // "wide" also means "near the perimeter".
+      switch (rand()&3) {
+        case 0: ix=3+rand()%6; iy=2+rand()%(game->h-4); break;
+        case 1: ix=game->w-4-rand()%6; iy=2+rand()%(game->h-4); break;
+        case 2: ix=2+rand()%(game->w-4); iy=2+rand()%5; break;
+        case 3: ix=2+rand()%(game->w-4); iy=game->h-3-rand()%5; break;
+      }
+      if (!game_5x3_vacant(game,ix,iy)) continue;
+    } else {
+      ix=1+rand()%(game->w-2);
+      iy=1+rand()%(game->h-2);
+      if (!game_3x3_vacant(game,ix,iy)) continue;
+    }
     *x=ix+0.5;
     *y=iy+0.5;
     int spritehit=0;
@@ -208,20 +238,21 @@ static void game_choose_sprite_position(double *x,double *y,struct game *game) {
     for (;i-->0;spritep++) {
       struct sprite *sprite=*spritep;
       double dx=sprite->x-(*x);
-      if ((dx<=-2.0)||(dx>=2.0)) continue;
+      if ((dx<=-sradius)||(dx>=sradius)) continue;
       double dy=sprite->y-(*y);
-      if ((dy<=-2.0)||(dy>=2.0)) continue;
+      if ((dy<=-sradius)||(dy>=sradius)) continue;
       spritehit=1;
       break;
     }
     if (spritehit) continue;
-    return;
+    return 1;
   }
 }
 
 /* Password troll.
  * If we can't find a good spot for one, we do nothing and return zero.
  * If we do spawn one, return >0.
+ * No technical reason to limit it to one, but I do think the joke will get old pretty fast.
  */
  
 static int game_spawn_password(struct game *game) {
@@ -299,6 +330,40 @@ static int game_spawn_password(struct game *game) {
   return 1;
 }
 
+/* Trees.
+ * These go near the edges, with plenty of space around.
+ * We spawn after suspects because our space requirements are a bit heavier.
+ * Aim to spawn one of each species.
+ * If we spawn none at all, that's ok too, the game will still work.
+ */
+ 
+static int game_spawn_trees(struct game *game) {
+  int spriteidv[]={
+    RID_sprite_sparkplug,RID_sprite_camera,RID_sprite_transistor,RID_sprite_lightbulb,
+    RID_sprite_cherry,RID_sprite_potato,RID_sprite_lemon,RID_sprite_burger,
+    RID_sprite_apple,RID_sprite_orange,
+    RID_sprite_chalkboard,
+  };
+  int spriteidc=sizeof(spriteidv)/sizeof(int);
+  while (spriteidc>0) {
+    int p=rand()%spriteidc;
+    int spriteid=spriteidv[p];
+    spriteidc--;
+    memmove(spriteidv+p,spriteidv+p+1,sizeof(int)*(spriteidc-p));
+    for (;;) {
+      double x,y;
+      if (!game_choose_sprite_position(&x,&y,game,1)) return 0;
+      uint8_t arg[4]={0};
+      arg[0]=spriteid>>8;
+      arg[1]=spriteid;
+      struct sprite *sprite=sprite_spawn(game,x,y,RID_sprite_tree,arg,0,0,0);
+      if (!sprite) return -1;
+      break;
+    }
+  }
+  return 0;
+}
+
 /* Generate sprites.
  */
  
@@ -316,30 +381,22 @@ static int game_generate_sprites(struct game *game) {
   y=midrow*NS_sys_maph+NS_sys_maph*0.5;
   if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
   
-  //XXX And a box to test sprite-on-sprite physics
-  //if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_chalkboard,0,0,0,0))) return -1;
-  
-  //XXX Some trees, testing.
-  uint8_t treeargs[4]={RID_sprite_chalkboard>>8,RID_sprite_chalkboard,0,0};
-  if (!(sprite=sprite_spawn(game,x-3.0,y-12.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
-  treeargs[0]=RID_sprite_apple>>8; treeargs[1]=RID_sprite_apple;
-  if (!(sprite=sprite_spawn(game,x-3.0,y-3.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
-  treeargs[0]=RID_sprite_lightbulb>>8; treeargs[1]=RID_sprite_lightbulb;
-  if (!(sprite=sprite_spawn(game,x-3.0,y+12.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
-  
   /* Spawn a sprite for each suspect.
    */
   struct whodun_suspect *suspect=game->whodun->suspectv;
   int i=game->whodun->suspectc;
   for (;i-->0;suspect++) {
-    game_choose_sprite_position(&x,&y,game);
+    game_choose_sprite_position(&x,&y,game,0);
     uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
     if (!(sprite=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0))) return -1;
   }
   
   //TODO victim
-  //TODO trees
   //TODO other stuff
+  
+  /* Spawn a bunch of trees around the perimeter.
+   */
+  if (game_spawn_trees(game)<0) return -1;
   
   /* Spawn a password troll if we find a good spot for one.
    */
