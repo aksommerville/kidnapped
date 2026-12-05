@@ -37,13 +37,13 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Use inventory via pause modal.
  - [x] Clock.
  - [x] Enum-input modal.
- - [ ] Text-input modal.
+ - [x] Text-input modal.
  - [x] Ensure a sprite can be both pushable and actionable, the chalkboard will be both. Pretty sure that's not possible yet.
  - - ...second-chance trigger works but no visible indicator. ...just a matter of dropping one "else".
 
  - Gags.
  - [x] Randomly-generated labyrinth with its map printed on the floor. ...DECLINE. This is a great gag, but Kidnapped isn't the game for it.
- - [ ] Password troll.
+ - [x] Password troll.
  - [ ] Nuns, vow of silence.
  - [ ] Tourists from Abroad, encrypted text.
  - [ ] Shy witnesses, must meet them at an appointed place and time.
@@ -68,5 +68,6 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] System page in pause modal. Warp home, main menu, quit. Audio levels? Input? Cheats?
  - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
  - [ ] Refine clues, esp re bald and barefoot: "The kidnapper is not wearing none shoes."
+ - [ ] Can we prevent garbage clues from repeating within one session?
  - [ ] Randomize suspect colors a little, and make them prettier.
  - [ ] More options for suspect tiles. Currently only using 1/4 of available.

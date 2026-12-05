@@ -42,6 +42,9 @@ static void _hello_update(struct modal *modal,double elapsed) {
         fprintf(stderr,"ERROR: Failed to instantiate game.\n");
         egg_terminate(1);
       }
+      // Game needs an update to establish its camera bounds.
+      // There must be better ways to handle this, but meh. Just fake an update.
+      game_update(g.game,0.016666);
     }
   }
 }

@@ -84,6 +84,7 @@ static int _witness_give_item(struct sprite *sprite,int spriteid) {
     .skip_fade_in=1,
   };
   struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+  return 0;
 }
 
 /* Render.

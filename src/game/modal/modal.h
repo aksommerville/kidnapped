@@ -118,6 +118,8 @@ struct modal_args_text {
   int prompt_strix;
   void (*cb)(struct modal *modal,int result,const char *text,int textc); // result is 0 (cancelled) or 1 (submitted)
   void *userdata;
+  uint32_t promptcolor;
+  uint32_t entrycolor;
 };
 
 void *modal_text_get_userdata(const struct modal *modal);

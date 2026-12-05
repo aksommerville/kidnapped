@@ -79,7 +79,8 @@ static void describe_thing_consumption(struct page *page,int spriteid) {
  */
  
 static int is_giveable(struct sprite *sprite,void *userdata) {
-  if (sprite->type==&sprite_type_witness) return 1;
+  //if (sprite->type==&sprite_type_witness) return 1;
+  if (sprite->type->give_item) return 1;
   return 0;
 }
 

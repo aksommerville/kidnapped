@@ -46,6 +46,7 @@
 #define NS_sprtype_thing      5 /* (u32)0 */
 #define NS_sprtype_leaf       6 /* (u32)0 */
 #define NS_sprtype_fruit      7 /* (s8)dx sprite:0 (u8)0 */
+#define NS_sprtype_password   8 /* (u32)0 */
 #define FOR_EACH_SPRTYPE \
   _(dummy) \
   _(hero) \
@@ -54,6 +55,7 @@
   _(tree) \
   _(thing) \
   _(leaf) \
-  _(fruit)
+  _(fruit) \
+  _(password)
 
 #endif

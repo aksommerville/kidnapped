@@ -108,8 +108,8 @@ static int game_generate_map(struct game *game) {
   /* Choose the world bounds in screens, and allocate a buffer of u8 per screen to mark intended connections.
    * TODO How to choose the size? I'm thinking we'll take a "small/medium/large" parameter from the user.
    */
-  int colc=3;
-  int rowc=3;
+  int colc=4;
+  int rowc=4;
   uint8_t *connv=calloc(colc,rowc);
   if (!connv) return -1;
   
@@ -219,6 +219,86 @@ static void game_choose_sprite_position(double *x,double *y,struct game *game) {
   }
 }
 
+/* Password troll.
+ * If we can't find a good spot for one, we do nothing and return zero.
+ * If we do spawn one, return >0.
+ */
+ 
+static int game_spawn_password(struct game *game) {
+
+  /* Trolls must divide the world in two.
+   * That's only possible if there are leaf nodes, rooms with just one door.
+   * Locate all the one-door rooms and pick one randomly, or decline if there aren't any.
+   */
+  #define CANDIDATE_LIMIT 8
+  struct candidate { int x,y; } candidatev[CANDIDATE_LIMIT];
+  int candidatec=0;
+  struct gmap *gmap=game->gmap;
+  int y=0;
+  for (;y<game->gmaph;y++) {
+    int x=0;
+    for (;x<game->gmapw;x++,gmap++) {
+      switch (gmap->doors) {
+        case 0x40: case 0x10: case 0x08: case 0x02: {
+            candidatev[candidatec++]=(struct candidate){x,y};
+            if (candidatec>=CANDIDATE_LIMIT) goto _done_search_;
+          } break;
+      }
+    }
+  }
+ _done_search_:;
+  #undef CANDIDATE_LIMIT
+  if (candidatec<1) return 0; // No leaf nodes. No worries, no troll.
+  int candidatep=rand()%candidatec;
+  int screenx=candidatev[candidatep].x;
+  int screeny=candidatev[candidatep].y;
+  gmap=game->gmap+screeny*game->gmapw+screenx;
+  
+  /* Walk outward from that leaf screen across any screens with exactly two doors.
+   * ie guard as much map as we can without employing any recursive logic.
+   */
+  uint8_t prevdoor=0;
+  for (;;) {
+    struct gmap *next=gmap;
+    switch (gmap->doors&~prevdoor) {
+      case 0x40: next-=game->gmapw; break;
+      case 0x10: next--; break;
+      case 0x08: next++; break;
+      case 0x02: next+=game->gmapw; break;
+      default: next=0; break;
+    }
+    if (!next) break;
+    switch (next->doors&~prevdoor) {
+      case 0x40: case 0x10: case 0x08: case 0x02: break; // Next is a 2-door, cool.
+      default: next=0; break; // Stop.
+    }
+    if (!next) break;
+    switch (gmap->doors&~prevdoor) {
+      case 0x40: gmap=next; screeny--; prevdoor=0x02; break;
+      case 0x10: gmap=next; screenx--; prevdoor=0x08; break;
+      case 0x08: gmap=next; screenx++; prevdoor=0x10; break;
+      case 0x02: gmap=next; screeny++; prevdoor=0x40; break;
+    }
+  }
+  
+  /* And that's about it.
+   * Spawn our troll at the leading door of the current room.
+   */
+  double sx=screenx*NS_sys_mapw;
+  double sy=screeny*NS_sys_maph;
+  switch (gmap->doors&~prevdoor) {
+    case 0x40: sx+=NS_sys_mapw*0.5; break;
+    case 0x10: sy+=NS_sys_maph*0.5; break;
+    case 0x08: sx+=NS_sys_mapw; sy+=NS_sys_maph*0.5; break;
+    case 0x02: sx+=NS_sys_mapw*0.5; sy+=NS_sys_maph; break;
+    default: return 0; // oops
+  }
+  struct sprite *sprite=sprite_spawn(game,sx,sy,RID_sprite_password,0,0,0,0);
+  if (!sprite) return -1;
+  
+  return 1;
+}
+
 /* Generate sprites.
  */
  
@@ -237,9 +317,9 @@ static int game_generate_sprites(struct game *game) {
   if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
   
   //XXX And a box to test sprite-on-sprite physics
-  if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_chalkboard,0,0,0,0))) return -1;
+  //if (!(sprite=sprite_spawn(game,x+4.0,y-2.0,RID_sprite_chalkboard,0,0,0,0))) return -1;
   
-  //XXX A tree, testing.
+  //XXX Some trees, testing.
   uint8_t treeargs[4]={RID_sprite_chalkboard>>8,RID_sprite_chalkboard,0,0};
   if (!(sprite=sprite_spawn(game,x-3.0,y-12.0,RID_sprite_tree,treeargs,0,0,0))) return -1;
   treeargs[0]=RID_sprite_apple>>8; treeargs[1]=RID_sprite_apple;
@@ -260,6 +340,10 @@ static int game_generate_sprites(struct game *game) {
   //TODO victim
   //TODO trees
   //TODO other stuff
+  
+  /* Spawn a password troll if we find a good spot for one.
+   */
+  if (game_spawn_password(game)<0) return -1;
   
   /* Add sprite features to gmap.
    */

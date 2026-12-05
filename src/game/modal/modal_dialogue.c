@@ -39,7 +39,7 @@ static void dialogue_position_screen_pixels(struct modal *modal,int x,int y) {
   if (effw<60) effw=60;
   if (effh<9) effh=9;
   MODAL->texy=y+yoffset-effh;
-  if (MODAL->texy<0) MODAL->texy=y+yoffset;
+  if (MODAL->texy<10) MODAL->texy=y+yoffset;
   MODAL->texx=x-(effw>>1);
   if (MODAL->texx<xmargin) MODAL->texx=xmargin;
   else if (MODAL->texx+effw>FBW-xmargin) MODAL->texx=FBW-xmargin-effw;
