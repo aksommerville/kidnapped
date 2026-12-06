@@ -148,6 +148,9 @@ static void enum_move(struct modal *modal,int d) {
  */
  
 static void _enum_update(struct modal *modal,double elapsed) {
+
+  if (g.game) g.game->playtime+=elapsed;
+  
   if ((g.input&EGG_BTN_UP)&&!(g.pvinput&EGG_BTN_UP)) enum_move(modal,-1);
   if ((g.input&EGG_BTN_DOWN)&&!(g.pvinput&EGG_BTN_DOWN)) enum_move(modal,1);
   if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) enum_activate(modal);

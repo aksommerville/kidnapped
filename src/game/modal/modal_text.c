@@ -140,6 +140,9 @@ static void text_move(struct modal *modal,int dx,int dy) {
  */
  
 static void _text_update(struct modal *modal,double elapsed) {
+
+  if (g.game) g.game->playtime+=elapsed;
+  
   if (MODAL->blackout) {
     if (!(g.input&(EGG_BTN_SOUTH|EGG_BTN_WEST))) MODAL->blackout=0;
   } else {

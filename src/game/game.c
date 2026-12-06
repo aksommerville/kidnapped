@@ -95,7 +95,6 @@ static int game_generate_gmap(struct game *game,const uint8_t *connv,int colc,in
   int i=colc*rowc;
   for (;i-->0;gmap++,connv++) {
     gmap->doors=*connv;
-    //gmap->visited=1;//XXX temporarily keep it on from the start
   }
   return 0;
 }

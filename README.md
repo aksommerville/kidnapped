@@ -63,7 +63,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Static signs, esp to describe gags.
  - [ ] Hello modal. Choose difficulty.
  - [ ] Redundant clues, maybe nix some gags, and world size, per difficulty.
- - [ ] Gameover modal.
+ - [x] Gameover modal.
  - - Start the same, win or lose: Stop the music, show Dot pointing at the arrestee, and wait a beat.
  - [ ] Sound effects.
  - [ ] It's easy to push things such that you can't get them back out, or even to block off doorways sometimes. Need to mitigate somehow.
