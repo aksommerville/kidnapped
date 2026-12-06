@@ -2,5 +2,6 @@ image image:sprites
 tile 0x5b 0
 type (u16:sprtype)thing
 layer (u16)100
+name "hamburger"
 eat "Gained 5 HP."
 clue "something made primarily out of cow"

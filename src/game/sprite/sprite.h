@@ -143,9 +143,14 @@ struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct
 int sprite_witness_get_suspectid(const struct sprite *sprite);
 struct sprite *sprite_witness_by_suspectid(struct game *game,int suspectid);
 void sprite_witness_set_variation(struct sprite *sprite,int variation);
+struct sprite *sprite_witness_clone(struct sprite *sprite,double x,double y); // Make a copy of this witness which will expire when offscreen.
+int sprite_witness_get_canonical_spriteid(struct sprite *sprite); // The spriteid one should use for recording clues. Not necessarily (sprite->spriteid). Safe for non-witness too.
 
 void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int writer_spriteid);
 
 int sprite_tree_get_fruit_spriteid(const struct sprite *sprite);
+int sprite_tree_get_rendezvous_spriteid(const struct sprite *sprite);
+void sprite_tree_set_rendezvous(struct sprite *sprite,int witness_spriteid,double when);
+int sprite_tree_get_fruit_name(void *dstpp,const struct sprite *sprite);
 
 #endif

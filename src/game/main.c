@@ -148,13 +148,13 @@ void egg_client_render() {
       ms=999;
     }
     graf_set_image(&g.graf,RID_image_fonttiles);
-    int x=FBW-8;
+    int x=8;
     int y=FBH-8;
-    graf_tile(&g.graf,x,y,'0'+sec%10,0); x-=8;
-    graf_tile(&g.graf,x,y,'0'+sec/10,0); x-=8;
-    if (ms<750) graf_tile(&g.graf,x,y,':',0); x-=8;
-    graf_tile(&g.graf,x,y,'0'+min%10,0); x-=8;
-    if (min>=10) graf_tile(&g.graf,x,y,'0'+min/10,0);
+    if (min>=10) graf_tile(&g.graf,x,y,'0'+min/10,0); x+=8;
+    graf_tile(&g.graf,x,y,'0'+min%10,0); x+=8;
+    if (ms<750) graf_tile(&g.graf,x,y,':',0); x+=8;
+    graf_tile(&g.graf,x,y,'0'+sec/10,0); x+=8;
+    graf_tile(&g.graf,x,y,'0'+sec%10,0);
   }
   
   graf_flush(&g.graf);

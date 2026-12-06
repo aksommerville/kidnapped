@@ -179,7 +179,7 @@ struct modal *begin_witness_dialogue(struct game *game,struct whodun_suspect *su
   int namec=text_get_string(&name,1,suspect->name);
   
   // Record the clue. (maybe shouldn't be our problem? but this is a convenient spot for it).
-  game_record_clue(game,msg,msgc,witness->spriteid);
+  game_record_clue(game,msg,msgc,sprite_witness_get_canonical_spriteid(witness));
   suspect->visited=1;
   
   // Pass to a new modal.

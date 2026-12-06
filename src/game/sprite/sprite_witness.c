@@ -8,6 +8,9 @@ struct sprite_witness {
   int suspectid;
   int variation;
   int entangled;
+  int elsewhere_tree; // spriteid of a tree sprite
+  double elsewhere_time; // Compare to game->playtime, must be in the future.
+  int kill_if_offscreen; // For Elsewhere, the one that gets spawned by the tree.
 };
 
 #define SPRITE ((struct sprite_witness*)sprite)
@@ -33,11 +36,135 @@ static int _witness_init(struct sprite *sprite) {
  */
  
 static void _witness_update(struct sprite *sprite,double elapsed) {
+
+  // Face the hero.
   if (sprite->game->hero) {
     double dx=sprite->game->hero->x-sprite->x;
     if (dx<-0.500) sprite->xform=EGG_XFORM_XREV;
     else if (dx>0.500) sprite->xform=0;
   }
+  
+  // For an Elsewhere witness at his rendez-vous point, kill me the moment we go offscreen.
+  if (SPRITE->kill_if_offscreen) {
+    double caml=(double)sprite->game->camera.x/(double)NS_sys_tilesize;
+    double camt=(double)sprite->game->camera.y/(double)NS_sys_tilesize;
+    if ((sprite->x<caml)||(sprite->x>caml+NS_sys_mapw)||(sprite->y<camt)||(sprite->y>camt+NS_sys_maph)) {
+      fprintf(stderr,"%s:%d: Killing rendezvous witness due to offscreen\n",__FILE__,__LINE__);
+      sprite->defunct=1;
+    }
+  }
+}
+
+/* Generate text describing the rendez-vous, and present it in a modal.
+ */
+ 
+static void witness_describe_rendezvous(struct sprite *sprite,struct sprite *tree,const char *fruit,int fruitc,double when) {
+  
+  char timestr[16];
+  int timestrc=0;
+  int sec=(int)when;
+  if (sec<0) sec=0;
+  int min=sec/60;
+  sec%=60;
+  if (min>99) { // If you've been playing for an hour and a half and still haven't solved this puzzle, it gets much harder.
+    min=sec=99;
+  }
+  if (min>=10) timestr[timestrc++]='0'+min/10;
+  timestr[timestrc++]='0'+min%10;
+  timestr[timestrc++]=':';
+  timestr[timestrc++]='0'+sec/10;
+  timestr[timestrc++]='0'+sec%10;
+  
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  const char *name=0;
+  int namec=0;
+  if (suspect) {
+    namec=text_get_string(&name,1,suspect->name);
+  }
+  
+  int tmpl_strix=135+(sprite->spriteid&1); // Two equivalent options, but always use the same one per sprite.
+  
+  struct text_insertion insv[]={
+    {.mode='s',.s={.v=fruit,.c=fruitc}},
+    {.mode='s',.s={.v=timestr,.c=timestrc}},
+  };
+  char msg[256];
+  int msgc=text_format_res(msg,sizeof(msg),1,tmpl_strix,insv,sizeof(insv)/sizeof(insv[0]));
+  if ((msgc<0)||(msgc>sizeof(msg))) msgc=0;
+  
+  struct modal_args_dialogue args={
+    .text=msg,
+    .textc=msgc,
+    .fgcolor=0xffffffff,
+    .bgcolor=0x000000ff,
+    .speaker=sprite,
+    .caption=name,
+    .captionc=namec,
+    .captioncolor=0xffff00ff,
+    .skip_fade_in=0,
+  };
+  struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+  
+  game_record_clue(sprite->game,msg,msgc,sprite->spriteid);
+}
+
+/* Talk to an unsatisfied Elsewhere witness.
+ * Arrange the rendezvous if we haven't yet, or if it expired.
+ * Returns 1 if we produced the dialogue or 0 to fall thru.
+ */
+ 
+static int witness_elsewhere(struct sprite *sprite,struct whodun_suspect *suspect) {
+
+  /* Need a fresh rendez-vous.
+   */
+  if (!SPRITE->elsewhere_tree||(SPRITE->elsewhere_time<=sprite->game->playtime)) {
+    #define TREE_LIMIT 20
+    struct sprite *treev[TREE_LIMIT];
+    int treec=0;
+    struct sprite **otherp=sprite->game->spritev;
+    int otheri=sprite->game->spritec;
+    for (;otheri-->0;otherp++) {
+      struct sprite *other=*otherp;
+      if (other->defunct) continue;
+      if (other->type!=&sprite_type_tree) continue;
+      double dx=other->x-sprite->x; if (dx<0.0) dx=-dx;
+      double dy=other->y-sprite->y; if (dy<0.0) dy=-dy;
+      double md=dx+dy;
+      if (md<30.0) continue; // Only rendez-vous at trees at least 30 meters away, by Manhattan distance. ie a different screen.
+      if (sprite_tree_get_rendezvous_spriteid(other)) continue; // Unlikely, but if another witness is already using it, find another.
+      treev[treec++]=other;
+      if (treec>=TREE_LIMIT) break;
+    }
+    #undef TREE_LIMIT
+    if (treec>=1) {
+      // Pick one tree at random from the list.
+      // Pick a time at least one minute in the future, and no more than say two minutes.
+      struct sprite *tree=treev[rand()%treec];
+      SPRITE->elsewhere_tree=tree->spriteid;
+      SPRITE->elsewhere_time=sprite->game->playtime+60.0+((rand()&0xffff)*60.0)/65535.0;
+      sprite_tree_set_rendezvous(tree,sprite->spriteid,SPRITE->elsewhere_time);
+    }
+  }
+  
+  /* Do have have a rendez-vous planned?
+   * If so, discuss it and return 1.
+   */
+  if (SPRITE->elsewhere_tree&&(SPRITE->elsewhere_time>sprite->game->playtime)) {
+    struct sprite *tree=sprite_by_id(sprite->game,SPRITE->elsewhere_tree);
+    const char *fruit=0;
+    int fruitc=sprite_tree_get_fruit_name(&fruit,tree);
+    if (fruitc>0) {
+      witness_describe_rendezvous(sprite,tree,fruit,fruitc,SPRITE->elsewhere_time);
+      return 1;
+    }
+  }
+
+  /* Couldn't arrange it.
+   * Oh well, nix the trick and revert to a plain witness.
+   */
+  fprintf(stderr,"%s:%d: Nixing Elsewhere trick.\n",__FILE__,__LINE__);
+  suspect->trick=0;
+  return 0;
 }
 
 /* Talk.
@@ -46,6 +173,18 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
 static void witness_talk(struct sprite *sprite,struct sprite *hero,int skip_fade_in) {
   struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
   if (!suspect) return;
+  
+  if (!suspect->satisfied&&(suspect->trick==TRICK_ELSEWHERE)) {
+    if (SPRITE->kill_if_offscreen) {
+      // I'm the guy by the tree. Proceed with my clue. And next time they talk to me at home, I'll just talk.
+      suspect->satisfied=1;
+    } else {
+      // Pick a tree and time if we don't have one right now.
+      // If we fail to locate one, nix the trick and fall thru.
+      if (witness_elsewhere(sprite,suspect)) return;
+    }
+  }
+  
   begin_witness_dialogue(sprite->game,suspect,sprite,skip_fade_in,SPRITE->variation);
 }
 
@@ -156,4 +295,55 @@ void sprite_witness_set_variation(struct sprite *sprite,int variation) {
   } else {
     SPRITE->entangled=0;
   }
+}
+
+/* Clone me for the rendez-vous.
+ */
+ 
+struct sprite *sprite_witness_clone(struct sprite *sprite,double x,double y) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return 0;
+  
+  // If the position is offscreen, don't bother.
+  double caml=(double)sprite->game->camera.x/(double)NS_sys_tilesize;
+  double camt=(double)sprite->game->camera.y/(double)NS_sys_tilesize;
+  if ((x<caml)||(x>caml+NS_sys_mapw)) return 0;
+  if ((y<camt)||(y>camt+NS_sys_maph)) return 0;
+  
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  if (!suspect) return 0;
+  if (suspect->trick!=TRICK_ELSEWHERE) return 0; // Not an elsewhere witness. Fishy. Get out.
+  
+  uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
+  struct sprite *clone=sprite_spawn(sprite->game,x,y,RID_sprite_witness,arg,0,0,0);
+  if (!clone) return 0;
+  struct sprite_witness *CLONE=(struct sprite_witness*)clone;
+  CLONE->kill_if_offscreen=1;
+  
+  // It's actually very likely that the hero is standing in our clone zone.
+  sprite_force_legal_position(clone);
+  if (clone->defunct) return 0;
+  
+  return clone;
+}
+
+/* Canonical spriteid.
+ */
+
+int sprite_witness_get_canonical_spriteid(struct sprite *sprite) {
+  if (!sprite) return 0;
+  if (sprite->type==&sprite_type_witness) {
+    if (SPRITE->kill_if_offscreen) { // I'm the rendez-vous end of an Elsewhere pair.
+      struct sprite **otherp=sprite->game->spritev;
+      int otheri=sprite->game->spritec;
+      for (;otheri-->0;otherp++) {
+        struct sprite *other=*otherp;
+        if (other->defunct) continue;
+        if (other->type!=&sprite_type_witness) continue;
+        struct sprite_witness *OTHER=(struct sprite_witness*)other;
+        if (OTHER->suspectid==SPRITE->suspectid) return other->spriteid;
+      }
+    }
+    // Quantum entanglement also creates an extra sprite, but we do want to record both of them separately.
+  }
+  return sprite->spriteid;
 }

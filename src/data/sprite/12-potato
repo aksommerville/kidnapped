@@ -2,5 +2,6 @@ image image:sprites
 tile 0x6b 0
 type (u16:sprtype)thing
 layer (u16)100
+name "potato"
 eat "Gained 3 HP."
 clue "some edible part of a plant whose leaves are deadly poisonous"

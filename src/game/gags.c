@@ -148,10 +148,19 @@ static int game_generate_quantum(struct game *game) {
 /* Elsewhere.
  * Random suspect will refuse to speak directly, but instead ask you to rendez-vous near one of the trees at an appointed time.
  * The suspect and tree must have some distance between them.
+ * Actually we don't need to do much of anything here.
+ * Just pick any unused witness. When you talk to him, he'll pick a tree, and if can't find one, he'll fall back to no-trick.
  */
  
 static int game_generate_elsewheres(struct game *game) {
-  //TODO
+  int panic=20;
+  while (panic-->0) {
+    int suspectp=rand()%game->whodun->suspectc;
+    struct whodun_suspect *suspect=game->whodun->suspectv+suspectp;
+    if (suspect->trick) continue;
+    suspect->trick=TRICK_ELSEWHERE;
+    return 0;
+  }
   return 0;
 }
 
