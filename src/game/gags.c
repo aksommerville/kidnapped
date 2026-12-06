@@ -242,6 +242,7 @@ static int game_generate_nuns(struct game *game) {
   int by=(int)tree->y-10;
   int bw=20,bh=20;
   if (bx<0) { bw+=bx; bx=0; }
+  if (by<0) { bh+=by; by=0; }
   if (bx>game->w-bw) bw=game->w-bx;
   if (by>game->h-bh) bh=game->h-by;
   if ((bw<3)||(bh<3)) {

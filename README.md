@@ -53,7 +53,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Mind-meld sleeping witnesses. ...DECLINE, not even sure how to go about it.
  
  - Necessary but any order.
- - [ ] !!! Got a scenario with two suspects missing. I bet `force_legal_position` is to blame somehow. There was just one nun.
+ - [x] !!! Got a scenario with two suspects missing. I bet `force_legal_position` is to blame somehow. There was just one nun. ...we were letting them start OOB topwise.
  - [x] Password troll does not appear to be walking forward corridors. I only see him at leaf rooms, even when a corridor exists. Random seed 0x4ffc9478
  - [x] !!! When a chalkboard changes from fruit to its proper self, you're stuck if you overlap it.
  - [x] Elsewhere witnesses aren't showing up in the suspects list after the first visit. They should.
@@ -83,3 +83,4 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] What if we made map cells bigger, and then show the actual suspects and trees on that cell?
  - - Would address a kind of painful bit that always happens at the end: "OK, it's Frank! Now where the hell was he...."
  - - Tho I'm not certain that that challenge shouldn't be considered part of the game.
+ - [ ] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
