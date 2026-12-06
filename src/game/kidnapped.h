@@ -24,6 +24,7 @@ extern struct g {
   struct graf graf;
   struct font *font;
   struct font *tinyfont;
+  struct font *midfont; // man i gotta make up my mind...
   int input,pvinput;
   uint8_t physics[256]; // tilesheet:world; all terrain on the one tilesheet.
   struct rom_entry *resv;

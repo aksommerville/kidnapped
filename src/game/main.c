@@ -32,38 +32,14 @@ int egg_client_init() {
   if (font_add_image(g.font,RID_image_font9_0020,0x0020)<0) return -1;
   if (!(g.tinyfont=font_new())) return -1;
   if (font_add_image(g.tinyfont,RID_image_tinyfont,0x0020)<0) return -1;
+  if (!(g.midfont=font_new())) return -1;
+  if (font_add_image(g.midfont,RID_image_midfont,0x0020)<0) return -1;
 
   srand_auto();
   
   //srand(0x6b14af6c);
   uint32_t seed=get_rand_seed();
   fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
-
-  //TODO Hello
-  //if (!(g.game=game_new())) return -1;
-  
-  /* XXX Dump the generated whodun.
-   */
-  if (g.game) {
-    fprintf(stderr,"Generated puzzle with %d suspects:\n",g.game->whodun->suspectc);
-    struct whodun_suspect *s=g.game->whodun->suspectv;
-    int i=g.game->whodun->suspectc;
-    for (;i-->0;s++) {
-      const char *name=0;
-      int namec=text_get_string(&name,1,s->name);
-      fprintf(stderr,
-        "  %.*s: hair=%d shirt=%d pants=%d shoes=%d build=%d gender=%d honesty=%d\n",
-        namec,name,s->propv[PROP_HAIRCOLOR],s->propv[PROP_SHIRTCOLOR],s->propv[PROP_PANTSCOLOR],s->propv[PROP_SHOESCOLOR],s->propv[PROP_BUILD],s->propv[PROP_GENDER],s->propv[PROP_HONESTY]
-      );
-    }
-    fprintf(stderr,"Clues:\n");
-    for (s=g.game->whodun->suspectv,i=g.game->whodun->suspectc;i-->0;s++) {
-      char tmp[256];
-      int tmpc=whodun_compose_text(tmp,sizeof(tmp),g.game->whodun,s,0,g.game);
-      if ((tmpc<0)||(tmpc>sizeof(tmp))) fprintf(stderr,"  !!!ERROR!!!\n");
-      else fprintf(stderr,"  \"%.*s\"\n",tmpc,tmp);
-    }
-  }
 
   return 0;
 }

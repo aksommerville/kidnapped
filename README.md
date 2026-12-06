@@ -55,6 +55,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - Necessary but any order.
  - [x] Password troll does not appear to be walking forward corridors. I only see him at leaf rooms, even when a corridor exists. Random seed 0x4ffc9478
  - [x] !!! When a chalkboard changes from fruit to its proper self, you're stuck if you overlap it.
+ - [ ] Elsewhere witnesses aren't showing up in the suspects list after the first visit. They should.
+ - [ ] Also I think writing should count as a visit for the nuns.
  - [ ] I don't think we need to spawn Dot on the middle screen. Wouldn't a random screen be ok?
  - [ ] Victim.
  - [ ] Static signs, esp to describe gags.
