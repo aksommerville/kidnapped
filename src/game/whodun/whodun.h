@@ -50,7 +50,7 @@ struct game;
 #define TRICK_BRIBE     1 /* Must give me something first. qual=spriteid */
 #define TRICK_ELSEWHERE 2 /* Must meet me somewhere else at an appointed time. */
 #define TRICK_SILENCE   3 /* I don't speak; you need to wheel a chalkboard to me. */
-#define TRICK_ABROADISH 4 /* I don't speak English. */
+#define TRICK_ABROADISH 4 /* I don't speak English. qual=(nonce*6)+position */
 #define TRICK_ENTANGLED 5 /* My clue should be delivered by two different sprites. */
 #define TRICK_MUFFLE    6 /* Must cut off my candy supply before you can understand me. */
 #define TRICK_SLEEP     7 /* Must enter my dream. */
@@ -113,5 +113,7 @@ int whodun_compose_text(
   int variation,
   const struct game *game
 );
+
+int abroadish_encode(char *dst,int dsta,const char *src,int srcc,int seed);
 
 #endif

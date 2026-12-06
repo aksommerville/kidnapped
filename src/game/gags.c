@@ -74,10 +74,23 @@ static int game_generate_bribes(struct game *game) {
 /* Abroadish.
  * Pick a suspect or two at random and cause them to speak in Abroadish.
  * This can be done with no impact to any other state.
+ * In fact, we don't even need to scan sprites, we can operate right off whodun->suspectv.
  */
  
 static int game_generate_abroadish(struct game *game) {
-  //TODO
+  // There's already no particular pattern to suspects or their sprites, so just take the first ones.
+  int usec=3;
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    if (suspect->trick) continue;
+    if (suspect->cluec<1) continue; // should always be 1
+    if (suspect->cluev[0].suspectid!=SUSPECTID_CULPRIT) continue; // Only encode those with a real clue -- we have to abbreviate aggressively.
+    suspect->trick=TRICK_ABROADISH;
+    suspect->trick_qual=rand();
+    usec--;
+    if (usec<=0) return 0;
+  }
   return 0;
 }
 

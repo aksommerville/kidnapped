@@ -45,11 +45,11 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Randomly-generated labyrinth with its map printed on the floor. ...DECLINE. This is a great gag, but Kidnapped isn't the game for it.
  - [x] Password troll.
  - [ ] Nuns, vow of silence.
- - [ ] Tourists from Abroad, encrypted text.
+ - [x] Tourists from Abroad, encrypted text.
  - [ ] Shy witnesses, must meet them at an appointed place and time.
  - [ ] Quantumly entangled witnesses.
  - [ ] Winner of a lifetime supply of candy; you have to cut off the supply to understand him.
- - [ ] Bribes with silly trivia hints. eg "I want the chief export of Madagascar."
+ - [x] Bribes with silly trivia hints. eg "I want the chief export of Madagascar."
  - [ ] Mind-meld sleeping witnesses.
  
  - Necessary but any order.
@@ -73,4 +73,4 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Randomize suspect colors a little, and make them prettier.
  - [ ] More options for suspect tiles. Currently only using 1/4 of available.
  - [ ] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
- - [ ] Remove defunct clues when they're replaced. Bribe gag. Probably Elsewhere will do it too.
+ - [x] Remove defunct clues when they're replaced. Bribe gag. Probably Elsewhere will do it too.

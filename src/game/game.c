@@ -474,7 +474,21 @@ int game_record_clue(struct game *game,const char *src,int srcc,int spriteid) {
   struct clue *clue=game->cluev;
   int i=game->cluec;
   for (;i-->0;clue++) {
-    if ((clue->c==srcc)&&!memcmp(clue->v,src,srcc)) return 0; // Already have this text, don't need it twice.
+    if ((clue->c==srcc)&&!memcmp(clue->v,src,srcc)) {
+      // Already have this text, don't need it twice.
+      // But we do need to remove any clue for this (spriteid).
+      // So when they change from "please pay me" to "thanks, and here's the clue...", we only keep the second bit.
+      for (i=game->cluec;i-->0;) {
+        struct clue *other=game->cluev+i;
+        if (other==clue) continue;
+        if (other->spriteid==spriteid) {
+          game->cluec--;
+          if (other->v) free(other->v);
+          memmove(other,other+1,sizeof(struct clue)*(game->cluec-i));
+        }
+      }
+      return 0;
+    }
     if (clue->spriteid==spriteid) replace=clue;
   }
   

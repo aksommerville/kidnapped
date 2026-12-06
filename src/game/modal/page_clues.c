@@ -52,10 +52,18 @@ static int clues_generate_texture(struct page *page) {
     text[textc++]=0x0a;
   }
   // I thought we were going to need tinyfont for this, but regular font seems to fit ok. Reassess once we know the game's size.
+  egg_texture_del(EXTRA->texid);
   EXTRA->texid=font_render_to_texture(0,g.font,text,textc,14*NS_sys_tilesize,FBH*2,0x000000ff);
   egg_texture_get_size(&EXTRA->texw,&EXTRA->texh,EXTRA->texid);
 
   return 0;
+}
+
+/* Come into view.
+ */
+ 
+static void _clues_focus(struct page *page) {
+  clues_generate_texture(page);
 }
 
 /* Init.
@@ -66,13 +74,9 @@ int page_clues_init(struct page *page,struct modal *owner) {
   page->owner=owner;
   if (!(page->extra=calloc(1,sizeof(struct clues_extra)))) return -1;
   
-  if (clues_generate_texture(page)<0) {
-    _clues_del(page);
-    return -1;
-  }
-  
   // Don't assign the hooks until we're ready, just to be safe.
   page->del=_clues_del;
+  page->focus=_clues_focus;
   page->update=_clues_update;
   page->render=_clues_render;
   return 0;

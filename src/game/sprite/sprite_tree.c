@@ -98,7 +98,7 @@ static void _tree_update(struct sprite *sprite,double elapsed) {
   // Continue shaking?
   if (SPRITE->shakeframe>0) {
     if ((SPRITE->shakeclock-=elapsed)<=0.0) {
-      SPRITE->shakeclock+=0.150;
+      SPRITE->shakeclock+=0.100;
       SPRITE->shakeframe--;
       if (SPRITE->shakeframe==SPRITE->throw_frame) {
         tree_spawn_fruit(sprite);

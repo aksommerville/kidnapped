@@ -52,7 +52,50 @@ static int whodun_elsewhere_text(char *dst,int dsta,const struct whodun *whodun,
  */
  
 static int whodun_abroadish_text(char *dst,int dsta,const struct whodun *whodun,const struct whodun_suspect *speaker,const struct game *game) {
-  return 0;//TODO
+  if (speaker->cluec<1) return 0;
+  const struct whodun_clue *clue=speaker->cluev;
+  if (clue->suspectid!=SUSPECTID_CULPRIT) return 0;
+  char tmp[64];
+  int tmpc=0;
+  if (clue->negative) {
+    if (tmpc<=sizeof(tmp)-3) memcpy(tmp+tmpc,"NOT",3);
+    tmpc+=3;
+  }
+  const char *src="",*src2="";
+  if ((clue->propid==PROP_HAIRCOLOR)&&(clue->value==COLOR_NONE)) src="BALD";
+  else if ((clue->propid==PROP_SHOESCOLOR)&&(clue->value==COLOR_NONE)) src="BAREFOOT";
+  else switch (clue->propid) {
+    case PROP_GENDER: src=(clue->value==GENDER_MALE)?"MALE":"FEMALE"; break;
+    case PROP_BUILD: src=(clue->value==BUILD_FAT)?"FAT":"SKINNY"; break;
+    case PROP_HAIRCOLOR: src2="HAIR"; goto _colors_;
+    case PROP_SHIRTCOLOR: src2="SHIRT"; goto _colors_;
+    case PROP_PANTSCOLOR: src2="PANTS"; goto _colors_;
+    case PROP_SHOESCOLOR: src2="SHOES"; goto _colors_;
+    default: _colors_: switch (clue->value) {
+      case COLOR_BLACK: src="BLACK"; break;
+      case COLOR_WHITE: src="WHITE"; break;
+      case COLOR_BROWN: src="BROWN"; break;
+      case COLOR_BLUE: src="BLUE"; break;
+      case COLOR_RED: src="RED"; break;
+      case COLOR_GREEN: src="GREEN"; break;
+      case COLOR_YELLOW: src="YELLOW"; break;
+    } break;
+  }
+  if (src[0]) {
+    if (tmpc<sizeof(tmp)) tmp[tmpc]=' '; tmpc++;
+    int srcc=0; while (src[srcc]) srcc++;
+    if (tmpc<=sizeof(tmp)-srcc) memcpy(tmp+tmpc,src,srcc);
+    tmpc+=srcc;
+  }
+  if (src2[0]) {
+    if (tmpc<sizeof(tmp)) tmp[tmpc]=' '; tmpc++;
+    int srcc=0; while (src2[srcc]) srcc++;
+    if (tmpc<=sizeof(tmp)-srcc) memcpy(tmp+tmpc,src2,srcc);
+    tmpc+=srcc;
+  }
+  if (tmpc>sizeof(tmp)) return 0;
+  int dstc=abroadish_encode(dst,dsta,tmp,tmpc,speaker->trick_qual);
+  return dstc;
 }
 
 /* Muffled or sleepy text, just a substitute message.

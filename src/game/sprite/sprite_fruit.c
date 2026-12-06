@@ -55,7 +55,7 @@ static void _fruit_update(struct sprite *sprite,double elapsed) {
       }
     }
   } else {
-    SPRITE->dy+=6.0*elapsed;
+    SPRITE->dy+=8.0*elapsed;
   }
 }
 

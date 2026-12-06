@@ -34,6 +34,10 @@ int egg_client_init() {
   if (font_add_image(g.tinyfont,RID_image_tinyfont,0x0020)<0) return -1;
 
   srand_auto();
+  
+  //srand(0x6b14af6c);
+  uint32_t seed=get_rand_seed();
+  fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
 
   //TODO Hello
   //if (!(g.game=game_new())) return -1;
