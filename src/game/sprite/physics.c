@@ -247,3 +247,22 @@ int sprite_collision_exists(struct sprite *sprite,struct sprite **other_return) 
   
   return 0;
 }
+
+/* Test position, without a sprite.
+ */
+ 
+int sprite_test_position(struct game *game,double x,double y,double r) {
+  // Rather than repeating the tests from sprite_collision_exists(), we'll make a fake sprite and test it.
+  struct sprite ghost={
+    .game=game,
+    .x=x,
+    .y=y,
+    .solid=1,
+    .hbl=-r,
+    .hbr=r,
+    .hbt=-r,
+    .hbb=r,
+  };
+  if (sprite_collision_exists(&ghost,0)) return 0;
+  return 1;
+}

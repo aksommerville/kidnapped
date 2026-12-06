@@ -79,7 +79,7 @@ static int game_generate_bribes(struct game *game) {
  
 static int game_generate_abroadish(struct game *game) {
   // There's already no particular pattern to suspects or their sprites, so just take the first ones.
-  int usec=3;
+  int usec=2;
   struct whodun_suspect *suspect=game->whodun->suspectv;
   int i=game->whodun->suspectc;
   for (;i-->0;suspect++) {
@@ -88,6 +88,57 @@ static int game_generate_abroadish(struct game *game) {
     if (suspect->cluev[0].suspectid!=SUSPECTID_CULPRIT) continue; // Only encode those with a real clue -- we have to abbreviate aggressively.
     suspect->trick=TRICK_ABROADISH;
     suspect->trick_qual=rand();
+    usec--;
+    if (usec<=0) return 0;
+  }
+  return 0;
+}
+
+/* Quantum.
+ * Pick some suspects and quantum-entangle them.
+ * ie create a new sprite, and have each of them deliver half of the clue.
+ */
+ 
+static int game_generate_quantum(struct game *game) {
+  int usec=3;
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    if (suspect->trick) continue;
+    
+    /* Find this suspect's existing sprite.
+     */
+    struct sprite *a=sprite_witness_by_suspectid(game,suspect->suspectid);
+    if (!a) continue; // huh.
+    
+    /* Make a second one nearby.
+     */
+    struct sprite *b=0;
+    int panic=20;
+    while (panic-->0) {
+      double dx=2.0+((rand()&0xffff)*6.0)/65535.0;
+      double dy=2.0+((rand()&0xffff)*6.0)/65535.0;
+      double x=a->x,y=a->y;
+      switch (rand()&3) {
+        case 0: x+=dx; y+=dy; break;
+        case 1: x+=dx; y-=dy; break;
+        case 2: x-=dx; y+=dy; break;
+        case 3: x-=dx; y-=dy; break;
+      }
+      if ((x<1.0)||(y<1.0)||(x>game->w-1.0)||(y>game->h-1.0)) continue;
+      if (sprite_test_position(game,x,y,1.0)) {
+        uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
+        b=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0);
+        break;
+      }
+    }
+    if (!b) continue; // Couldn't manage it, no worries, forget this guy.
+    
+    /* Commit.
+     */
+    suspect->trick=TRICK_ENTANGLED;
+    sprite_witness_set_variation(a,0);
+    sprite_witness_set_variation(b,1);
     usec--;
     if (usec<=0) return 0;
   }
@@ -113,16 +164,6 @@ static int game_generate_elsewheres(struct game *game) {
  */
  
 static int game_generate_nuns(struct game *game) {
-  //TODO
-  return 0;
-}
-
-/* Quantum.
- * Pick some suspects and quantum-entangle them.
- * ie create a new sprite, and have each of them deliver half of the clue.
- */
- 
-static int game_generate_quantum(struct game *game) {
   //TODO
   return 0;
 }

@@ -125,6 +125,10 @@ void sprite_force_legal_position(struct sprite *sprite);
 
 int sprite_collision_exists(struct sprite *sprite,struct sprite **other);
 
+/* Nonzero if a square of radius (r) centered on (x,y) is completely unoccupied.
+ */
+int sprite_test_position(struct game *game,double x,double y,double r);
+
 /* Specific types.
  ******************************************************************************/
 
@@ -137,6 +141,8 @@ void hero_trigger_action(struct sprite *sprite);
 struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct sprite *sprite,void *userdata),void *userdata);
 
 int sprite_witness_get_suspectid(const struct sprite *sprite);
+struct sprite *sprite_witness_by_suspectid(struct game *game,int suspectid);
+void sprite_witness_set_variation(struct sprite *sprite,int variation);
 
 void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int writer_spriteid);
 

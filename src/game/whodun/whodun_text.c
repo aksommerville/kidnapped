@@ -136,6 +136,7 @@ static int whodun_filter_quantumly(char *v,int c,int p) {
   if (p) p=1;
   dst=v;
   src=v;
+  dstc=0;
   for (;p<c;p+=2) dst[dstc++]=src[p];
   
   return dstc;

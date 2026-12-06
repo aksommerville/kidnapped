@@ -6,6 +6,8 @@
 struct sprite_witness {
   struct sprite hdr;
   int suspectid;
+  int variation;
+  int entangled;
 };
 
 #define SPRITE ((struct sprite_witness*)sprite)
@@ -44,8 +46,7 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
 static void witness_talk(struct sprite *sprite,struct sprite *hero,int skip_fade_in) {
   struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
   if (!suspect) return;
-  int variation=0;//TODO
-  begin_witness_dialogue(sprite->game,suspect,sprite,skip_fade_in,variation);
+  begin_witness_dialogue(sprite->game,suspect,sprite,skip_fade_in,SPRITE->variation);
 }
 
 /* Context action.
@@ -100,9 +101,11 @@ static int _witness_give_item(struct sprite *sprite,int spriteid) {
  */
  
 static void _witness_render(struct sprite *sprite,int x,int y) {
+  if (SPRITE->entangled) graf_set_alpha(&g.graf,0x60);
   graf_set_input(&g.graf,sprite->game->whodun->texid);
   graf_tile(&g.graf,x,y,sprite->tileid,sprite->xform);
   graf_set_image(&g.graf,RID_image_sprites);
+  if (SPRITE->entangled) graf_set_alpha(&g.graf,0xff);
 }
 
 /* Type definition.
@@ -126,4 +129,31 @@ const struct sprite_type sprite_type_witness={
 int sprite_witness_get_suspectid(const struct sprite *sprite) {
   if (!sprite||(sprite->type!=&sprite_type_witness)) return 0;
   return SPRITE->suspectid;
+}
+
+struct sprite *sprite_witness_by_suspectid(struct game *game,int suspectid) {
+  struct sprite **p=game->spritev;
+  int i=game->spritec;
+  for (;i-->0;p++) {
+    struct sprite *sprite=*p;
+    if (sprite->defunct) continue;
+    if (sprite->type!=&sprite_type_witness) continue;
+    if (SPRITE->suspectid!=suspectid) continue;
+    return sprite;
+  }
+  return 0;
+}
+
+void sprite_witness_set_variation(struct sprite *sprite,int variation) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return;
+  SPRITE->variation=variation;
+  
+  // Also take this opportunity to check for quantum-entanglement.
+  // It won't exist during construction. But I'd rather not poll it every render.
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  if (suspect&&(suspect->trick==TRICK_ENTANGLED)) {
+    SPRITE->entangled=1;
+  } else {
+    SPRITE->entangled=0;
+  }
 }
