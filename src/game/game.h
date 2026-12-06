@@ -11,11 +11,15 @@
 #define GMAP_FEATURE_TREE 0x02
 
 #define THING_LIMIT 20
+#define GMAP_NOTE_LIMIT 8
 
 struct gmap {
   int visited;
   uint8_t doors;
-  uint8_t features;
+  uint8_t features; // XXX Not used anymore.
+  uint8_t suspectv[GMAP_NOTE_LIMIT]; // tileid in whodun->texid. BUT: 0xff,0xfe are the fat and skinny nun from image:sprites
+  uint8_t treev[GMAP_NOTE_LIMIT]; // tileid in image:sprites
+  int suspectc,treec;
 };
 
 struct game {

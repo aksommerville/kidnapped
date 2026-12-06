@@ -108,9 +108,10 @@ static int game_generate_map(struct game *game) {
 
   /* Choose the world bounds in screens, and allocate a buffer of u8 per screen to mark intended connections.
    * TODO How to choose the size? I'm thinking we'll take a "small/medium/large" parameter from the user.
+   * Don't go above 4x4; it won't fit in the pause menu. 3 and 4 both seem decent choices.
    */
   int colc=4;
-  int rowc=4;
+  int rowc=3;
   uint8_t *connv=calloc(colc,rowc);
   if (!connv) return -1;
   
@@ -492,10 +493,27 @@ static int game_generate_sprites(struct game *game) {
     int sy=(int)sprite->y/NS_sys_maph;
     if ((sx<0)||(sy<0)||(sx>=game->gmapw)||(sy>=game->gmaph)) continue;
     struct gmap *gmap=game->gmap+sy*game->gmapw+sx;
+    
     if (sprite->type==&sprite_type_witness) {
       gmap->features|=GMAP_FEATURE_MAN;
+      if (gmap->suspectc<GMAP_NOTE_LIMIT) {
+        struct whodun_suspect *suspect=whodun_suspect_by_id(game->whodun,sprite_witness_get_suspectid(sprite));
+        if (suspect) {
+          if (suspect->trick==TRICK_SILENCE) {
+            gmap->suspectv[gmap->suspectc++]=(suspect->propv[PROP_BUILD]==BUILD_FAT)?0xff:0xfe;
+          } else {
+            gmap->suspectv[gmap->suspectc++]=suspect->tileid;
+          }
+        }
+      }
+    
     } else if (sprite->type==&sprite_type_tree) {
       gmap->features|=GMAP_FEATURE_TREE;
+      if (gmap->treec<GMAP_NOTE_LIMIT) {
+        uint8_t tileid=sprite_tree_get_fruit_tileid(sprite);
+        if (tileid==0x50) tileid=0x5d; // Chalkboard, use a different thumbnail.
+        gmap->treev[gmap->treec++]=tileid;
+      }
     }
   }
   

@@ -156,5 +156,6 @@ int sprite_tree_get_fruit_spriteid(const struct sprite *sprite); // Really shoul
 int sprite_tree_get_rendezvous_spriteid(const struct sprite *sprite);
 void sprite_tree_set_rendezvous(struct sprite *sprite,int witness_spriteid,double when);
 int sprite_tree_get_fruit_name(void *dstpp,const struct sprite *sprite);
+uint8_t sprite_tree_get_fruit_tileid(const struct sprite *sprite);
 
 #endif

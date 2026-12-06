@@ -267,6 +267,19 @@ int sprite_tree_get_fruit_name(void *dstpp,const struct sprite *sprite) {
   return 0;
 }
 
+uint8_t sprite_tree_get_fruit_tileid(const struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_tree)) return 0;
+  const void *serial=0;
+  int serialc=res_get(&serial,EGG_TID_sprite,SPRITE->throw_spriteid);
+  struct cmdlist_reader reader;
+  if (sprite_reader_init(&reader,serial,serialc)<0) return 0;
+  struct cmdlist_entry cmd;
+  while (cmdlist_reader_next(&cmd,&reader)>0) {
+    if (cmd.opcode==CMD_sprite_tile) return cmd.arg[0];
+  }
+  return 0;
+}
+
 int sprite_tree_get_rendezvous_spriteid(const struct sprite *sprite) {
   if (!sprite||(sprite->type!=&sprite_type_tree)) return 0;
   return SPRITE->rendezvous_spriteid;

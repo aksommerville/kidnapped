@@ -80,7 +80,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] More options for suspect tiles. Currently only using 1/4 of available.
  - [ ] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
  - [x] Remove defunct clues when they're replaced. Bribe gag. Probably Elsewhere will do it too.
- - [ ] What if we made map cells bigger, and then show the actual suspects and trees on that cell?
+ - [x] What if we made map cells bigger, and then show the actual suspects and trees on that cell?
  - - Would address a kind of painful bit that always happens at the end: "OK, it's Frank! Now where the hell was he...."
  - - Tho I'm not certain that that challenge shouldn't be considered part of the game.
  - [ ] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
