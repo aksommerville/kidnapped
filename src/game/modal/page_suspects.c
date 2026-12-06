@@ -173,7 +173,7 @@ static void _suspects_render(struct page *page,int x,int y,int w,int h) {
   int i=g.game->whodun->suspectc;
   int col=0,row=0,bx=bx0,by=by0;
   for (;i-->0;suspect++) {
-    if (suspect->visited) {
+    if (suspect->visited&&(suspect->trick!=TRICK_SILENCE)) {
       graf_tile(&g.graf,bx,by,suspect->tileid,0);
     }
     bx+=COLW;
@@ -186,6 +186,7 @@ static void _suspects_render(struct page *page,int x,int y,int w,int h) {
   }
   
   // And once more with the mystery icon and cross-out.
+  // Also nuns in this pass, because those tiles are in image:sprites.
   bx=bx0;
   by=by0;
   col=row=0;
@@ -193,6 +194,9 @@ static void _suspects_render(struct page *page,int x,int y,int w,int h) {
   for (suspect=g.game->whodun->suspectv,i=0;i<g.game->whodun->suspectc;i++,suspect++) {
     if (!suspect->visited) {
       graf_tile(&g.graf,bx,by,0x11,0);
+    } else if (suspect->trick==TRICK_SILENCE) {
+      uint8_t tileid=(suspect->propv[PROP_BUILD]==BUILD_FAT)?0x70:0x71;
+      graf_tile(&g.graf,bx,by,tileid,0);
     }
     if (suspect->crossout) {
       graf_tile(&g.graf,bx,by,0x12,0);

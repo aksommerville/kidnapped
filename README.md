@@ -44,13 +44,13 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - Gags.
  - [x] Randomly-generated labyrinth with its map printed on the floor. ...DECLINE. This is a great gag, but Kidnapped isn't the game for it.
  - [x] Password troll.
- - [ ] Nuns, vow of silence.
+ - [x] Nuns, vow of silence.
  - [x] Tourists from Abroad, encrypted text.
  - [x] Shy witnesses, must meet them at an appointed place and time.
  - [x] Quantumly entangled witnesses.
- - [ ] Winner of a lifetime supply of candy; you have to cut off the supply to understand him.
+ - [x] Winner of a lifetime supply of candy; you have to cut off the supply to understand him. ...DECLINE, too complicated.
  - [x] Bribes with silly trivia hints. eg "I want the chief export of Madagascar."
- - [ ] Mind-meld sleeping witnesses.
+ - [x] Mind-meld sleeping witnesses. ...DECLINE, not even sure how to go about it.
  
  - Necessary but any order.
  - [x] Password troll does not appear to be walking forward corridors. I only see him at leaf rooms, even when a corridor exists. Random seed 0x4ffc9478

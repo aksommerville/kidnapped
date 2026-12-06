@@ -5,6 +5,8 @@ struct sprite_chalkboard {
   int suspectid; // Zero by default, or the guy that wrote on me.
   int writer_spriteid; // Who did the writing?
   uint8_t tileid0;
+  double pushtime; // Timestamp at the last frame when I got pushed.
+  int candidate_spriteid; // Nearby sprite that might be eligible to write on me.
 };
 
 #define SPRITE ((struct sprite_chalkboard*)sprite)
@@ -23,10 +25,42 @@ static int _chalkboard_init(struct sprite *sprite) {
   return 0;
 }
 
+/* If this named sprite exists, is a nun, and is reasonably close to me, let her write on me.
+ */
+ 
+static void chalkboard_maybe_get_wrote(struct sprite *sprite,int nun_spriteid) {
+  struct sprite *nun=sprite_by_id(sprite->game,nun_spriteid);
+  if (!sprite_witness_is_nun(nun)) return; // eg null
+  double dx=nun->x-sprite->x;
+  double dy=nun->y-sprite->y;
+  double d2=dx*dx+dy*dy;
+  if (d2>=1.25) return; // Too far away. We need to be pretty much adjacent.
+  int suspectid=sprite_witness_get_suspectid(nun);
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,suspectid);
+  if (!suspect) return; // oops?
+  if (suspect->trick!=TRICK_SILENCE) return; // oops? Why does the witness think she's a nun? She's an imposter! Must be Whoopi Goldberg.
+  if ((SPRITE->suspectid==suspectid)&&(SPRITE->writer_spriteid==nun_spriteid)) return; // Already got this message, don't trigger it again.
+  SPRITE->suspectid=suspectid;
+  SPRITE->writer_spriteid=nun->spriteid;
+  sprite_witness_write_on_chalkboard(nun,sprite);
+  sprite->tileid=SPRITE->tileid0+1;
+}
+
 /* Update.
  */
  
 static void _chalkboard_update(struct sprite *sprite,double elapsed) {
+
+  /* After a push ends, consider taking new text from a nun.
+   */
+  if (SPRITE->candidate_spriteid) {
+    double time_since_push=sprite->game->playtime-SPRITE->pushtime;
+    if (time_since_push>0.250) { // Much longer than a frame, but short enough to feel natural.
+      chalkboard_maybe_get_wrote(sprite,SPRITE->candidate_spriteid);
+      SPRITE->candidate_spriteid=0;
+      SPRITE->pushtime=0.0;
+    }
+  }
 }
 
 /* Context action.
@@ -90,5 +124,31 @@ void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int wri
   } else if (SPRITE->suspectid) {
     SPRITE->suspectid=0;
     sprite->tileid=SPRITE->tileid0;
+  }
+}
+
+/* Look for eligible writers nearby.
+ * This is called by hero while she pushes me.
+ */
+ 
+void sprite_chalkboard_check_writers(struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_chalkboard)) return;
+  SPRITE->pushtime=sprite->game->playtime;
+  SPRITE->candidate_spriteid=0;
+  double bestd2=999.999;
+  struct sprite **otherp=sprite->game->spritev;
+  int otheri=sprite->game->spritec;
+  for (;otheri-->0;otherp++) {
+    struct sprite *other=*otherp;
+    if (other->defunct) continue;
+    if (!sprite_witness_is_nun(other)) continue;
+    double dx=other->x-sprite->x;
+    double dy=other->y-sprite->y;
+    double d2=dx*dx+dy*dy;
+    if (d2>1.5) continue; // Must be very close.
+    if (d2<bestd2) {
+      bestd2=d2;
+      SPRITE->candidate_spriteid=other->spriteid;
+    }
   }
 }

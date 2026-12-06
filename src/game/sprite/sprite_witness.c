@@ -11,6 +11,8 @@ struct sprite_witness {
   int elsewhere_tree; // spriteid of a tree sprite
   double elsewhere_time; // Compare to game->playtime, must be in the future.
   int kill_if_offscreen; // For Elsewhere, the one that gets spawned by the tree.
+  uint8_t nun_tileid; // Nun if nonzero, or none if zero.
+  double writeclock; // For nun animation.
 };
 
 #define SPRITE ((struct sprite_witness*)sprite)
@@ -49,10 +51,11 @@ static void _witness_update(struct sprite *sprite,double elapsed) {
     double caml=(double)sprite->game->camera.x/(double)NS_sys_tilesize;
     double camt=(double)sprite->game->camera.y/(double)NS_sys_tilesize;
     if ((sprite->x<caml)||(sprite->x>caml+NS_sys_mapw)||(sprite->y<camt)||(sprite->y>camt+NS_sys_maph)) {
-      fprintf(stderr,"%s:%d: Killing rendezvous witness due to offscreen\n",__FILE__,__LINE__);
       sprite->defunct=1;
     }
   }
+  
+  if (SPRITE->writeclock>0.0) SPRITE->writeclock-=elapsed;
 }
 
 /* Generate text describing the rendez-vous, and present it in a modal.
@@ -240,6 +243,18 @@ static int _witness_give_item(struct sprite *sprite,int spriteid) {
  */
  
 static void _witness_render(struct sprite *sprite,int x,int y) {
+
+  // Nun tiles are in the main tilesheet.
+  if (SPRITE->nun_tileid) {
+    uint8_t tileid=SPRITE->nun_tileid;
+    if (SPRITE->writeclock>0.0) {
+      if (((int)(SPRITE->writeclock*5.000))&1) tileid+=0x20;
+      else tileid+=0x10;
+    }
+    graf_tile(&g.graf,x,y,tileid,sprite->xform);
+    return;
+  }
+
   if (SPRITE->entangled) graf_set_alpha(&g.graf,0x60);
   graf_set_input(&g.graf,sprite->game->whodun->texid);
   graf_tile(&g.graf,x,y,sprite->tileid,sprite->xform);
@@ -337,6 +352,7 @@ int sprite_witness_get_canonical_spriteid(struct sprite *sprite) {
       int otheri=sprite->game->spritec;
       for (;otheri-->0;otherp++) {
         struct sprite *other=*otherp;
+        if (other==sprite) continue;
         if (other->defunct) continue;
         if (other->type!=&sprite_type_witness) continue;
         struct sprite_witness *OTHER=(struct sprite_witness*)other;
@@ -346,4 +362,28 @@ int sprite_witness_get_canonical_spriteid(struct sprite *sprite) {
     // Quantum entanglement also creates an extra sprite, but we do want to record both of them separately.
   }
   return sprite->spriteid;
+}
+
+/* Turn into a nun.
+ * The suspect is taken care of, we just need to set sprite things.
+ */
+
+void sprite_witness_nunnify(struct sprite *sprite,struct whodun_suspect *suspect) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)||!suspect) return;
+  if (suspect->propv[PROP_BUILD]==BUILD_FAT) {
+    SPRITE->nun_tileid=0x70;
+  } else {
+    SPRITE->nun_tileid=0x71;
+  }
+}
+
+int sprite_witness_is_nun(const struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return 0;
+  return SPRITE->nun_tileid?1:0;
+}
+
+void sprite_witness_write_on_chalkboard(struct sprite *sprite,struct sprite *chalkboard) {
+  if (!sprite||(sprite->type!=&sprite_type_witness)) return;
+  SPRITE->writeclock=1.000;
+  //TODO sound effect
 }

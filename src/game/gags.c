@@ -170,30 +170,133 @@ static int game_generate_elsewheres(struct game *game) {
  *  - The culprit is not female, white hair, black shirt, black pants, barefoot.
  * If we can proceed, we'll replace props on a few innocent suspects, and move them nearer the tree.
  * If we can't, we'll change the tree to some fruit. No point growing chalkboards if there's nobody to write on them.
+ * Actually no, it would be a problem to have duplicate fruit trees. If we can't make a nun, kill the tree.
  */
+ 
+static int suspect_looks_like_nun(const struct whodun_suspect *suspect) {
+  if (suspect->propv[PROP_GENDER]==GENDER_MALE) return 0; // All nuns are female.
+  if (suspect->propv[PROP_HAIRCOLOR]!=COLOR_WHITE) return 0; // All nuns have white hair.
+  if (suspect->propv[PROP_SHIRTCOLOR]!=COLOR_BLACK) return 0; // Black habit counts as a shirt.
+  if (suspect->propv[PROP_PANTSCOLOR]!=COLOR_BLACK) return 0; // Black habit counts as pants.
+  if (suspect->propv[PROP_SHOESCOLOR]!=COLOR_NONE) return 0; // Nuns don't wear shoes.
+  return 1; // yep she looks like a nun
+}
  
 static int game_generate_nuns(struct game *game) {
-  //TODO
-  return 0;
-}
 
-/* Muffle.
- * Suspect is eating a lifetime supply of candy.
- * I'm not exactly sure how this works. Delay until the easier ones are done.
- */
- 
-static int game_generate_muffle(struct game *game) {
-  //TODO
-  return 0;
-}
-
-/* Sleep.
- * Suspect is asleep, so you have to mind-meld and enter his dream.
- * ...that's about all I got, I haven't thought thru what that actually means. Delay.
- */
- 
-static int game_generate_sleep(struct game *game) {
-  //TODO
+  /* First find the chalkboard tree.
+   * We won't proceed without it, and we'll kill it if we abort for any other reason.
+   */
+  struct sprite *tree=0;
+  struct sprite **otherp=game->spritev;
+  int otheri=game->spritec;
+  for (;otheri-->0;otherp++) {
+    struct sprite *other=*otherp;
+    if (other->defunct) continue;
+    if (other->type!=&sprite_type_tree) continue;
+    int fruitid=sprite_tree_get_fruit_spriteid(other);
+    if (fruitid==RID_sprite_chalkboard) {
+      tree=other;
+      break;
+    }
+  }
+  if (!tree) return 0;
+  
+  /* Confirm that the culprit is amenable.
+   * If the culprit is female, white hair, black shirt, black pants, and barefoot (either build), then she would look like a nun.
+   */
+  struct whodun_suspect *culprit=whodun_suspect_by_id(game->whodun,game->whodun->culprit);
+  if (!culprit||suspect_looks_like_nun(culprit)) {
+    tree->defunct=1;
+    return 0;
+  }
+  
+  /* Gather some candidate suspects.
+   * We're looking for ones that don't have a trick yet and aren't the culprit.
+   * Can't be the culprit because nuns simply wouldn't do that! They're nuns, for Pete's sake!
+   * Actually that's important. We don't necessarily have a set of clues that would rule them out by props alone.
+   * Props don't matter; when we pick one to nunnify, we'll alter their props.
+   */
+  #define CANDIDATE_LIMIT 20
+  struct whodun_suspect *candidatev[CANDIDATE_LIMIT];
+  int candidatec=0;
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    if (suspect->trick) continue; // Already doing something.
+    if (suspect==culprit) continue; // A nun would not do that!
+    if (suspect->propv[PROP_GENDER]!=GENDER_FEMALE) continue; // No boys allowed. Don't change gender because the name is already set.
+    candidatev[candidatec++]=suspect;
+    if (candidatec>=CANDIDATE_LIMIT) break;
+  }
+  #undef CANDIDATE_LIMIT
+  if (candidatec<1) {
+    tree->defunct=1;
+    return 0;
+  }
+  
+  /* Pick some bounds for the area we'll move nuns to.
+   * Arbitrarily saying a 20x20 square centered on the tree, and clipped to the world.
+   */
+  int bx=(int)tree->x-10;
+  int by=(int)tree->y-10;
+  int bw=20,bh=20;
+  if (bx<0) { bw+=bx; bx=0; }
+  if (bx>game->w-bw) bw=game->w-bx;
+  if (by>game->h-bh) bh=game->h-by;
+  if ((bw<3)||(bh<3)) {
+    tree->defunct=1;
+    return 0;
+  }
+  
+  /* Pick a few candidates and nunnify them.
+   * Alter props, set the trick, and move them to somewhere near the tree.
+   */
+  int usec=3,actualc=0;
+  if (usec>candidatec) usec=candidatec;
+  while (usec-->0) {
+    int candidatep=rand()%candidatec;
+    suspect=candidatev[candidatep];
+    candidatec--;
+    memmove(candidatev+candidatep,candidatev+candidatep+1,sizeof(void*)*(candidatec-candidatep));
+    
+    struct sprite *sprite=sprite_witness_by_suspectid(game,suspect->suspectid);
+    if (!sprite) continue;
+    
+    // Find a spot at random, near the tree.
+    int panic=20,ok=0;
+    double sx,sy;
+    while (panic-->0) {
+      sx=bx+rand()%bw+0.5;
+      sy=by+rand()%bh+0.5;
+      // Don't worry about blocking doorways. They're all two meters wide and we're testing a 1-meter radius from a cell center.
+      if (sprite_test_position(game,sx,sy,1.0)) {
+        ok=1;
+        break;
+      }
+    }
+    if (!ok) continue; // Failed to find a spot. But do proceed, maybe the next will be luckier.
+    
+    // Nunnify!
+    sprite->x=sx;
+    sprite->y=sy;
+    suspect->trick=TRICK_SILENCE;
+    suspect->propv[PROP_HAIRCOLOR]=COLOR_WHITE;
+    suspect->propv[PROP_SHIRTCOLOR]=COLOR_BLACK;
+    suspect->propv[PROP_PANTSCOLOR]=COLOR_BLACK;
+    suspect->propv[PROP_SHOESCOLOR]=COLOR_NONE;
+    // Keep whatever build we had; nuns come in two sizes.
+    sprite_witness_nunnify(sprite,suspect);
+    actualc++;
+  }
+  
+  /* Possible that we didn't actually nunnify anyone.
+   * No worries then, but do kill the tree.
+   */
+  if (!actualc) {
+    tree->defunct=1;
+    return 0;
+  }
   return 0;
 }
 
@@ -207,8 +310,6 @@ int game_generate_gags(struct game *game) {
   if (game_generate_abroadish(game)<0) return -1;
   if (game_generate_elsewheres(game)<0) return -1;
   if (game_generate_quantum(game)<0) return -1;
-  if (game_generate_muffle(game)<0) return -1;
   if (game_generate_bribes(game)<0) return -1;
-  if (game_generate_sleep(game)<0) return -1;
   return 0;
 }

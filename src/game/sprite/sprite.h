@@ -145,10 +145,14 @@ struct sprite *sprite_witness_by_suspectid(struct game *game,int suspectid);
 void sprite_witness_set_variation(struct sprite *sprite,int variation);
 struct sprite *sprite_witness_clone(struct sprite *sprite,double x,double y); // Make a copy of this witness which will expire when offscreen.
 int sprite_witness_get_canonical_spriteid(struct sprite *sprite); // The spriteid one should use for recording clues. Not necessarily (sprite->spriteid). Safe for non-witness too.
+void sprite_witness_nunnify(struct sprite *sprite,struct whodun_suspect *suspect); // Notify that my suspect has joined a convent.
+int sprite_witness_is_nun(const struct sprite *sprite);
+void sprite_witness_write_on_chalkboard(struct sprite *sprite,struct sprite *chalkboard); // Entirely decorative.
 
 void sprite_chalkboard_set_suspectid(struct sprite *sprite,int suspectid,int writer_spriteid);
+void sprite_chalkboard_check_writers(struct sprite *sprite); // Scan my surroundings; is there a nun nearby to write on me? Hero calls while pushing.
 
-int sprite_tree_get_fruit_spriteid(const struct sprite *sprite);
+int sprite_tree_get_fruit_spriteid(const struct sprite *sprite); // Really should have called this "rid". It's not the live "spriteid".
 int sprite_tree_get_rendezvous_spriteid(const struct sprite *sprite);
 void sprite_tree_set_rendezvous(struct sprite *sprite,int witness_spriteid,double when);
 int sprite_tree_get_fruit_name(void *dstpp,const struct sprite *sprite);

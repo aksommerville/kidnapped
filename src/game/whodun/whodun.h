@@ -52,8 +52,6 @@ struct game;
 #define TRICK_SILENCE   3 /* I don't speak; you need to wheel a chalkboard to me. */
 #define TRICK_ABROADISH 4 /* I don't speak English. qual=(nonce*6)+position */
 #define TRICK_ENTANGLED 5 /* My clue should be delivered by two different sprites. */
-#define TRICK_MUFFLE    6 /* Must cut off my candy supply before you can understand me. */
-#define TRICK_SLEEP     7 /* Must enter my dream. */
 
 struct whodun_clue {
   int suspectid;

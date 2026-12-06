@@ -99,6 +99,13 @@ static void _hero_bump(struct sprite *sprite,struct sprite *other,int my_initiat
     sprite_fudge_off_axis(other,dx,dy); // We are going to fudge due to the blocked move; fudge the pumpkin too.
     SPRITE->push_in_progress=0;
     
+    /* If we're pushing a chalkboard, tell it to look for nuns.
+     * That search doesn't happen all the time, only here while it's moving.
+     */
+    if (other->type==&sprite_type_chalkboard) {
+      sprite_chalkboard_check_writers(other);
+    }
+    
   }
   if (other->type->get_context_action) {
     if (SPRITE->action=other->type->get_context_action(other,sprite)) {

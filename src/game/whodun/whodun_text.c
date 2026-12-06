@@ -41,14 +41,6 @@ static int whodun_bribe_text(char *dst,int dsta,const struct whodun *whodun,cons
   return text_format_res(dst,dsta,1,strix,&ins,1);
 }
 
-/* "Meet me elsewhere" message.
- *XXX sprite_witness will manage this
- 
-static int whodun_elsewhere_text(char *dst,int dsta,const struct whodun *whodun,const struct whodun_suspect *speaker,const struct game *game) {
-  return 0;//TODO
-}
-/**/
-
 /* Abbreviated clues encoded in Abroadish.
  */
  
@@ -215,11 +207,8 @@ int whodun_compose_text(
    */
   switch (speaker->trick) {
     case TRICK_BRIBE: if (!speaker->satisfied) return whodun_bribe_text(dst,dsta,whodun,speaker,game); break;
-    //XXX case TRICK_ELSEWHERE: if (variation==1) return whodun_elsewhere_text(dst,dsta,whodun,speaker,game); break;
     case TRICK_SILENCE: if (variation==0) return 0; break;
     case TRICK_ABROADISH: return whodun_abroadish_text(dst,dsta,whodun,speaker,game);
-    case TRICK_MUFFLE: if (!speaker->satisfied) return whodun_muffle_text(dst,dsta,whodun,speaker,game); break;
-    case TRICK_SLEEP: if (variation==0) return whodun_sleep_text(dst,dsta,whodun,speaker,game); break;
   }
   
   /* Compose each clue in order, with a space between.
