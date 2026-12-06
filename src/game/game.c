@@ -368,6 +368,72 @@ static int game_spawn_trees(struct game *game) {
   return 0;
 }
 
+/* Generate one sign with the given strix, near the given suspect.
+ * Returns nonzero if we do so; we're allowed to skip it.
+ */
+ 
+static int game_generate_sign(struct game *game,struct whodun_suspect *suspect,int strix) {
+  struct sprite *sprite=sprite_witness_by_suspectid(game,suspect->suspectid);
+  if (!sprite) return 0;
+  int x=(int)sprite->x-20;
+  int y=(int)sprite->y-10;
+  int w=40;
+  int h=20;
+  if (x<0) { w+=x; x=0; }
+  if (y<0) { h+=y; y=0; }
+  if (x>game->w-w) w=game->w-x;
+  if (y>game->h-h) h=game->h-y;
+  if ((w<1)||(h<1)) return 0;
+  int panic=20;
+  while (panic-->0) {
+    double sx=x+rand()%w+0.5;
+    double sy=y+rand()%h+0.5;
+    if (!sprite_test_position(game,sx,sy,1.0)) continue;
+    uint8_t arg[4]={strix>>8,strix,0,113};
+    struct sprite *sign=sprite_spawn(game,sx,sy,RID_sprite_sign,arg,0,0,0);
+    if (sign) return 1;
+  }
+  return 0;
+}
+
+/* Generate a sign near witnesses with certain tricks, by way of guidance.
+ */
+ 
+static int game_generate_signs(struct game *game) {
+/*
+137 Nuns have taken a vow of silence. Talking to them won't work.
+138 "Please be patient with visitors from Abroad.\nWith some care, you can hear through their accent."
+139 "Watch for physicists entangled by a recent botched experiment.\nTheir position and velocity can't be known at the same time."
+140 If you need something, try shaking a tree.
+The Elsewhere gag doesn't get a hint sign; I feel it's self-explanatory.
+Ditto for the Password Troll, I mean, he is the very definition of self-explanatory. (do i need to explain that?)
+*/
+  int nun_done=0,abroad_done=0,quantum_done=0,bribe_done=0;
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    switch (suspect->trick) {
+      case TRICK_ABROADISH: {
+          if (abroad_done) continue; // heh heh i done a broad or two
+          if (game_generate_sign(game,suspect,138)) abroad_done=1;
+        } break;
+      case TRICK_SILENCE: {
+          if (nun_done) continue; // heh heh i done... oops, nevermind
+          if (game_generate_sign(game,suspect,137)) nun_done=1;
+        } break;
+      case TRICK_ENTANGLED: {
+          if (quantum_done) continue;
+          if (game_generate_sign(game,suspect,139)) quantum_done=1;
+        } break;
+      case TRICK_BRIBE: {
+          if (bribe_done) continue;
+          if (game_generate_sign(game,suspect,140)) bribe_done=1;
+        } break;
+    }
+  }
+  return 0;
+}
+
 /* Generate sprites.
  */
  
@@ -387,6 +453,10 @@ static int game_generate_sprites(struct game *game) {
   y=herorow*NS_sys_maph+NS_sys_maph*0.5;
   if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
   
+  /* And the victim, close to the hero.
+   */
+  if (!(sprite=sprite_spawn(game,x+3.0,y,RID_sprite_victim,0,0,0,0))) return -1;
+  
   /* Spawn a sprite for each suspect.
    */
   struct whodun_suspect *suspect=game->whodun->suspectv;
@@ -396,9 +466,6 @@ static int game_generate_sprites(struct game *game) {
     uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
     if (!(sprite=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0))) return -1;
   }
-  
-  //TODO victim
-  //TODO other stuff
   
   /* Spawn a bunch of trees around the perimeter.
    */
@@ -411,6 +478,10 @@ static int game_generate_sprites(struct game *game) {
   /* Apply gags.
    */
   if (game_generate_gags(game)<0) return -1;
+  
+  /* With the witnesses finished, now place some helpful signs.
+   */
+  if (game_generate_signs(game)<0) return -1;
   
   /* Add sprite features to gmap.
    */

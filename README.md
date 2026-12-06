@@ -59,8 +59,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Elsewhere witnesses aren't showing up in the suspects list after the first visit. They should.
  - [x] Also I think writing should count as a visit for the nuns.
  - [x] I don't think we need to spawn Dot on the middle screen. Wouldn't a random screen be ok?
- - [ ] Victim.
- - [ ] Static signs, esp to describe gags.
+ - [x] Victim.
+ - [x] Static signs, esp to describe gags.
  - [ ] Hello modal. Choose difficulty.
  - [ ] Redundant clues, maybe nix some gags, and world size, per difficulty.
  - [ ] Gameover modal.

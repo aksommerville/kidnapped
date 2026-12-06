@@ -1,0 +1,6 @@
+image image:sprites
+tile 0x73 0
+type (u16:sprtype)dialogue
+solid -8 8 -4 8
+layer (u16)100
+name "Sign"

@@ -21,6 +21,7 @@
 #define CMD_map_door      0x62 /* u16:position, u16:mapid, u16:dstposition, u16:arg */
 
 #define CMD_sprite_pushable    0x01 /* --- */
+#define CMD_sprite_face_hero   0x02 /* --- */
 #define CMD_sprite_image       0x20 /* u16:imageid */
 #define CMD_sprite_tile        0x21 /* u8:tileid, u8:xform */
 #define CMD_sprite_type        0x22 /* u16:sprtype */
@@ -49,6 +50,7 @@
 #define NS_sprtype_leaf       6 /* (u32)0 */
 #define NS_sprtype_fruit      7 /* (s8)dx sprite:0 (u8)0 */
 #define NS_sprtype_password   8 /* (u32)0 */
+#define NS_sprtype_dialogue   9 /* (u16:strix)0 (u8:face_hero)1 (u8:context_action)92 */
 #define FOR_EACH_SPRTYPE \
   _(dummy) \
   _(hero) \
@@ -58,6 +60,7 @@
   _(thing) \
   _(leaf) \
   _(fruit) \
-  _(password)
+  _(password) \
+  _(dialogue)
 
 #endif

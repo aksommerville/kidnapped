@@ -1,0 +1,8 @@
+image image:sprites
+tile 0x72 0
+type (u16:sprtype)dialogue
+solid -5 5 -4 8
+layer (u16)100
+face_hero
+clue "My baby goat has been kidnapped!\nFigure out who done it."
+name "Bernadette"
