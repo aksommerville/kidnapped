@@ -20,7 +20,6 @@ static void _clues_del(struct page *page) {
  */
  
 static void _clues_update(struct page *page,double elapsed) {
-  //TODO
 }
 
 /* Render.

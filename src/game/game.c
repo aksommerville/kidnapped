@@ -379,10 +379,12 @@ static int game_generate_sprites(struct game *game) {
   struct sprite *sprite;
   double x,y;
   
-  /* Spawn a hero in the center of the center map.
+  /* Spawn a hero in the center of any map.
    */
-  x=midcol*NS_sys_mapw+NS_sys_mapw*0.5;
-  y=midrow*NS_sys_maph+NS_sys_maph*0.5;
+  int herocol=rand()%colc;
+  int herorow=rand()%rowc;
+  x=herocol*NS_sys_mapw+NS_sys_mapw*0.5;
+  y=herorow*NS_sys_maph+NS_sys_maph*0.5;
   if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
   
   /* Spawn a sprite for each suspect.

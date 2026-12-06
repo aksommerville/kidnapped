@@ -83,6 +83,7 @@ static void witness_describe_rendezvous(struct sprite *sprite,struct sprite *tre
   int namec=0;
   if (suspect) {
     namec=text_get_string(&name,1,suspect->name);
+    suspect->visited=1; // This surely counts as a visit.
   }
   
   int tmpl_strix=135+(sprite->spriteid&1); // Two equivalent options, but always use the same one per sprite.
@@ -164,8 +165,8 @@ static int witness_elsewhere(struct sprite *sprite,struct whodun_suspect *suspec
 
   /* Couldn't arrange it.
    * Oh well, nix the trick and revert to a plain witness.
+   * This is certainly possible, in unusual RNG cases. But I didn't see it once in several dozen runs.
    */
-  fprintf(stderr,"%s:%d: Nixing Elsewhere trick.\n",__FILE__,__LINE__);
   suspect->trick=0;
   return 0;
 }
@@ -386,4 +387,11 @@ void sprite_witness_write_on_chalkboard(struct sprite *sprite,struct sprite *cha
   if (!sprite||(sprite->type!=&sprite_type_witness)) return;
   SPRITE->writeclock=1.000;
   //TODO sound effect
+  
+  // Writing counts as a visit.
+  // Once the player notices how nuns work, he's not likely to talk to the other ones.
+  struct whodun_suspect *suspect=whodun_suspect_by_id(sprite->game->whodun,SPRITE->suspectid);
+  if (suspect) {
+    suspect->visited=1;
+  }
 }
