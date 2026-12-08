@@ -15,6 +15,10 @@ static int int_present(const int *v,int c,int q) {
  
 static int game_generate_bribes(struct game *game) {
 
+  // Initial guess for how many, and get out if none per difficulty.
+  int usec=difficulty_bribec(game->difficulty);
+  if (usec<1) return 0;
+
   // Find the fruits and unoccupied witnesses.
   #define FRUIT_LIMIT 16
   #define WITNESS_LIMIT 16
@@ -47,7 +51,6 @@ static int game_generate_bribes(struct game *game) {
   #undef WITNESS_LIMIT
   
   // Decide how many to use.
-  int usec=3;
   if (usec>fruitc) usec=fruitc;
   if (usec>witnessc) usec=witnessc;
   while (usec-->0) {
@@ -79,7 +82,8 @@ static int game_generate_bribes(struct game *game) {
  
 static int game_generate_abroadish(struct game *game) {
   // There's already no particular pattern to suspects or their sprites, so just take the first ones.
-  int usec=2;
+  int usec=difficulty_abroadc(game->difficulty);
+  if (usec<1) return 0;
   struct whodun_suspect *suspect=game->whodun->suspectv;
   int i=game->whodun->suspectc;
   for (;i-->0;suspect++) {
@@ -100,7 +104,8 @@ static int game_generate_abroadish(struct game *game) {
  */
  
 static int game_generate_quantum(struct game *game) {
-  int usec=3;
+  int usec=difficulty_quantumc(game->difficulty);
+  if (usec<1) return 0;
   struct whodun_suspect *suspect=game->whodun->suspectv;
   int i=game->whodun->suspectc;
   for (;i-->0;suspect++) {
@@ -153,6 +158,7 @@ static int game_generate_quantum(struct game *game) {
  */
  
 static int game_generate_elsewheres(struct game *game) {
+  if (!difficulty_can_use_elsewhere(game->difficulty)) return 0;
   int panic=20;
   while (panic-->0) {
     int suspectp=rand()%game->whodun->suspectc;
@@ -202,9 +208,14 @@ static int game_generate_nuns(struct game *game) {
   }
   if (!tree) return 0;
   
-  /* Confirm that the culprit is amenable.
+  /* Confirm that the culprit and difficulty are amenable.
    * If the culprit is female, white hair, black shirt, black pants, and barefoot (either build), then she would look like a nun.
    */
+  int usec=difficulty_nunc(game->difficulty);
+  if (usec<1) {
+    tree->defunct=1;
+    return 0;
+  }
   struct whodun_suspect *culprit=whodun_suspect_by_id(game->whodun,game->whodun->culprit);
   if (!culprit||suspect_looks_like_nun(culprit)) {
     tree->defunct=1;
@@ -253,7 +264,7 @@ static int game_generate_nuns(struct game *game) {
   /* Pick a few candidates and nunnify them.
    * Alter props, set the trick, and move them to somewhere near the tree.
    */
-  int usec=3,actualc=0;
+  int actualc=0;
   if (usec>candidatec) usec=candidatec;
   while (usec-->0) {
     int candidatep=rand()%candidatec;

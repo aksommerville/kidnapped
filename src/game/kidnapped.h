@@ -52,4 +52,17 @@ void play_song(int rid);
 
 uint8_t tileid_for_spriteid(int spriteid);
 
+// difficulty.c
+int difficulty_suspectc(int dif);
+int difficulty_extra_clues(int dif); // Whodun can add redundant clues after it's solvable, to nerf the puzzle.
+void difficulty_world_size(int *colc,int *rowc,int dif); // In screens, not meters.
+int difficulty_can_use_password_troll(int dif); // If yes, we should only play it once per game.
+int difficulty_can_use_gags(int dif); // Nonzero if any gags at all might be in play; game can short-circuit early if not.
+int difficulty_can_use_signs(int dif); // Maybe at higher difficulty we don't give hints? Signs are static, they don't really help after the first time if at all.
+int difficulty_bribec(int dif); // Max count of witnesses demanding payment.
+int difficulty_abroadc(int dif); // Max count of encrypted witnesses.
+int difficulty_quantumc(int dif); // Max count of quantum-entangled witnesses (pairs).
+int difficulty_can_use_elsewhere(int dif); // The "meet me by the tree" gag never gets played more than once, a technical limit.
+int difficulty_nunc(int dif); // Max count of nuns.
+
 #endif

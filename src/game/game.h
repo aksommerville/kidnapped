@@ -65,10 +65,11 @@ struct game {
   int thingc;
   
   double playtime;
+  int difficulty; // Just for reference; I don't think we'll need it after construction.
 };
 
 void game_del(struct game *game);
-struct game *game_new();
+struct game *game_new(int difficulty);
 
 void game_update(struct game *game,double elapsed);
 

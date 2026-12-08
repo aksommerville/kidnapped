@@ -91,10 +91,7 @@ int modals_update(double elapsed) {
   
   // If there are no modals and no game, spin up the Hello modal.
   if (!g.modalc&&!g.game) {
-    // Hello does work right now but it's just a dummy. Change this once it's ready. During heavy dev, I'd rather start the game right away anyhow.
-    fprintf(stderr,"%s:%d:TODO: Spawn Hello. Starting game instead.\n",__FILE__,__LINE__);
-    g.game=game_new();
-    //modal_spawn(&modal_type_hello,0,0);
+    modal_spawn(&modal_type_hello,0,0);
   }
   
   // Update down to the first "interactive".

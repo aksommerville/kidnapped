@@ -1,6 +1,6 @@
 #include "game/kidnapped.h"
 
-#define COLC 3
+#define COLC 4
 #define COLW 30
 #define ROWH COLW
 #define XTRA_MARGIN 10

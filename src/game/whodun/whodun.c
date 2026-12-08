@@ -120,6 +120,7 @@ static int whodun_generate_puzzle(struct whodun *whodun,const struct whodun_conf
    * Mind that one clue can rule out multiple people -- keep (pending) all the way up to date after each clue.
    * It's fine for suspects to rule themselves out. I mean, heck, that's what I'd do in an interrogration ;)
    */
+  int extrac=config->extrac;
   for (i=whodun->suspectc,suspect=whodun->suspectv;i-->0;suspect++) {
     if (pendingc>0) {
       struct whodun_suspect *expose=pending[--pendingc];
@@ -140,6 +141,16 @@ static int whodun_generate_puzzle(struct whodun *whodun,const struct whodun_conf
           memmove(pending+j,pending+j+1,sizeof(void*)*(pendingc-j));
         }
       }
+    } else if (extrac-->0) {
+      // It's already solvable, but they've asked for extra redundant clues.
+      // Pick a random property of the culprit and deliver it positively -- a huge leap.
+      int propid=rand()%6;
+      suspect->cluev[suspect->cluec++]=(struct whodun_clue){
+        .suspectid=SUSPECTID_CULPRIT,
+        .propid=propid,
+        .value=culprit->propv[propid],
+        .negative=0,
+      };
     } else {
       // We have nothing more to say, the puzzle is solvable.
       // We can continue adding random clues now to make the puzzle easier.
@@ -166,11 +177,6 @@ struct whodun *whodun_new(const struct whodun_config *config) {
   
   struct whodun *whodun=calloc(1,sizeof(struct whodun));
   if (!whodun) return 0;
-  
-  // In case I need to replay a scenario. I did lose once and not sure where I went wrong. When that happens again, we can diagnose it.
-  //srand(0x4ffc9478);
-  //uint32_t seed=get_rand_seed();
-  //fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
   
   if (whodun_generate_puzzle(whodun,config)<0) {
     whodun_del(whodun);

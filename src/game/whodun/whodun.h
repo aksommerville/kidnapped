@@ -86,7 +86,7 @@ struct whodun {
 
 struct whodun_config {
   int suspectc; // 2..46. The suspects page can show 24 but it's tight. Recommended limit 21.
-  int use_liars;
+  int extrac; // Add so many extra clues after it's solvable. More means easier, some can be ignored.
 };
 
 void whodun_del(struct whodun *whodun);

@@ -10,6 +10,9 @@ struct sprite_hero {
   int action_spriteid;
   int indx,indy; // Tracks dpad state.
   int facedx,facedy; // Most recent motion. Never zero.
+  double animclock;
+  int animframe;
+  double pushing;
 };
 
 #define SPRITE ((struct sprite_hero*)sprite)

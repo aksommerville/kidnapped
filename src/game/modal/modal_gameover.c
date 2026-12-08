@@ -30,6 +30,9 @@ struct modal_gameover {
   int escaping;
   uint8_t escape_tileid;
   int escapex;
+  
+  int msg_texid;
+  int msgw,msgh;
 };
 
 #define MODAL ((struct modal_gameover*)modal)
@@ -38,6 +41,7 @@ struct modal_gameover {
  */
  
 static void _gameover_del(struct modal *modal) {
+  egg_texture_del(MODAL->msg_texid);
 }
 
 /* Init.
@@ -72,6 +76,13 @@ static int _gameover_init(struct modal *modal,const void *args,int argslen) {
       suspect->tileid=(src->propv[PROP_BUILD]==BUILD_FAT)?0xff:0xfe;
     }
   }
+  
+  /* Generate the dynamic message.
+   * NB It won't appear until a few seconds have passed.
+   */
+  const char *msg=MODAL->victory?"You win!":"You lose!";
+  MODAL->msg_texid=font_render_to_texture(0,g.font,msg,-1,FBW,FBH,0xffffffff);
+  egg_texture_get_size(&MODAL->msgw,&MODAL->msgh,MODAL->msg_texid);
   
   play_song(0);
   
@@ -256,10 +267,18 @@ static void _gameover_render(struct modal *modal) {
     graf_tile(&g.graf,MODAL->goatx,spritey,MODAL->goattile,0);
   }
   
-  /* Dot.
+  /* Dot and Bernadette.
    */
+  uint8_t dot_tile=0x00;
+  if (MODAL->dottextc) dot_tile=0x03;
+  uint8_t victim_tile=0x72;
+  if (MODAL->victory&&(MODAL->afterclock>=1.500)) victim_tile=0x82;
   graf_set_image(&g.graf,RID_image_sprites);
-  graf_tile(&g.graf,200,spritey,0x00,EGG_XFORM_XREV);
+  graf_tile(&g.graf,200,spritey,dot_tile,EGG_XFORM_XREV);
+  graf_tile(&g.graf,220,spritey,victim_tile,EGG_XFORM_XREV);
+  if (victim_tile==0x82) {
+    graf_tile(&g.graf,220,spritey-16,0x92,EGG_XFORM_XREV);
+  }
   if (MODAL->dottextc) {
     graf_set_image(&g.graf,RID_image_fonttiles);
     int x=200-(MODAL->dottextc*4)+4;
@@ -274,6 +293,7 @@ static void _gameover_render(struct modal *modal) {
   if (MODAL->sustextc) {
     graf_set_image(&g.graf,RID_image_fonttiles);
     int x=MODAL->sustextx-(MODAL->sustextc*4)+4;
+    if (x<5) x=5; // Can go OOB left, if it's one of the first suspects. OOB right isn't possible.
     const char *src=MODAL->sustext;
     for (i=MODAL->sustextc;i-->0;src++,x+=8) {
       graf_tile(&g.graf,x,spritey-NS_sys_tilesize,*src,0);
@@ -303,6 +323,20 @@ static void _gameover_render(struct modal *modal) {
     graf_tile(&g.graf,x1,y1,0x87,0);
     graf_tile(&g.graf,x0,y2,0x96,0);
     graf_tile(&g.graf,x1,y2,0x97,0);
+  }
+  
+  /* Five seconds after the reveal, display the final "You win!" or "You lose!"
+   */
+  if (MODAL->afterclock>=5.0) {
+    int dstx=(FBW>>1)-(MODAL->msgw>>1);
+    int dsty=(FBH>>1)-(MODAL->msgh>>1);
+    graf_set_input(&g.graf,MODAL->msg_texid);
+    graf_set_tint(&g.graf,0x000000ff);
+    graf_set_alpha(&g.graf,0x80);
+    graf_decal(&g.graf,dstx+1,dsty+1,0,0,MODAL->msgw,MODAL->msgh);
+    graf_set_tint(&g.graf,0);
+    graf_set_alpha(&g.graf,0xff);
+    graf_decal(&g.graf,dstx,dsty,0,0,MODAL->msgw,MODAL->msgh);
   }
 }
 

@@ -49,9 +49,17 @@ static void hero_update_motion(struct sprite *sprite,double elapsed) {
   }
   
   // If no motion was requested, we're done.
-  if (!SPRITE->indx&&!SPRITE->indy) return;
+  if (!SPRITE->indx&&!SPRITE->indy) {
+    SPRITE->animclock=0.0;
+    SPRITE->animframe=0;
+    return;
+  }
   
-  //TODO animation
+  // Animate.
+  if ((SPRITE->animclock-=elapsed)<=0.0) {
+    SPRITE->animclock+=0.200;
+    if (++(SPRITE->animframe)>=4) SPRITE->animframe=0;
+  }
   
   // Zero the context action. While moving, it needs to get rediscovered each frame.
   SPRITE->action=0;
@@ -79,6 +87,7 @@ static void hero_update_motion(struct sprite *sprite,double elapsed) {
  */
 
 static void _hero_update(struct sprite *sprite,double elapsed) {
+  if (SPRITE->pushing>0.0) SPRITE->pushing-=elapsed;
   hero_update_motion(sprite,elapsed);
 }
 
@@ -98,6 +107,7 @@ static void _hero_bump(struct sprite *sprite,struct sprite *other,int my_initiat
     sprite_move(sprite,dx,dy);
     sprite_fudge_off_axis(other,dx,dy); // We are going to fudge due to the blocked move; fudge the pumpkin too.
     SPRITE->push_in_progress=0;
+    SPRITE->pushing=0.250;
     
     /* If we're pushing a chalkboard, tell it to look for nuns.
      * That search doesn't happen all the time, only here while it's moving.
@@ -121,7 +131,13 @@ static void _hero_bump(struct sprite *sprite,struct sprite *other,int my_initiat
  
 static void _hero_render(struct sprite *sprite,int x,int y) {
   if ((x<-20)||(x>FBW+20)||(y<-20)||(y>FBH+20)) return;
-  graf_tile(&g.graf,x,y,sprite->tileid,sprite->xform);
+  uint8_t tileid=sprite->tileid;
+  switch (SPRITE->animframe) {
+    case 1: tileid+=1; break;
+    case 3: tileid+=2; break;
+  }
+  if (SPRITE->pushing>0.0) tileid+=4;
+  graf_tile(&g.graf,x,y,tileid,sprite->xform);
 }
 
 /* Post-render, after all sprites.

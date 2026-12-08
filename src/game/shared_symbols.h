@@ -13,6 +13,9 @@
 #define NS_sys_maph 12
 #define NS_sys_bgcolor 0x000000
 
+#define DIFFICULTY_MIN 0
+#define DIFFICULTY_MAX 4
+
 #define CMD_map_image     0x20 /* u16:imageid */
 // 'position' or 'neighbors' (or neither). Not both.
 //#define CMD_map_position  0x40 /* u8:long, u8:lat, u8:plane, u8:unused */

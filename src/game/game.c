@@ -109,8 +109,8 @@ static int game_generate_map(struct game *game) {
    * TODO How to choose the size? I'm thinking we'll take a "small/medium/large" parameter from the user.
    * Don't go above 4x4; it won't fit in the pause menu. 3 and 4 both seem decent choices.
    */
-  int colc=4;
-  int rowc=3;
+  int colc,rowc;
+  difficulty_world_size(&colc,&rowc,game->difficulty);
   uint8_t *connv=calloc(colc,rowc);
   if (!connv) return -1;
   
@@ -160,6 +160,8 @@ static int game_generate_map(struct game *game) {
     }
     if (!actc) break; // Clean pass, we're done.
   }
+  
+  // Opportunity to add loops. Maybe at very low difficulty? Tho... I'm not sure that makes it easier.
   
   /* While we still have connv, initialize the gross map.
    */
@@ -473,15 +475,21 @@ static int game_generate_sprites(struct game *game) {
   
   /* Spawn a password troll if we find a good spot for one.
    */
-  if (game_spawn_password(game)<0) return -1;
+  if (difficulty_can_use_password_troll(game->difficulty)) {
+    if (game_spawn_password(game)<0) return -1;
+  }
   
   /* Apply gags.
    */
-  if (game_generate_gags(game)<0) return -1;
+  if (difficulty_can_use_gags(game->difficulty)) {
+    if (game_generate_gags(game)<0) return -1;
+  }
   
   /* With the witnesses finished, now place some helpful signs.
    */
-  if (game_generate_signs(game)<0) return -1;
+  if (difficulty_can_use_signs(game->difficulty)) {
+    if (game_generate_signs(game)<0) return -1;
+  }
   
   /* Add sprite features to gmap.
    */
@@ -522,11 +530,14 @@ static int game_generate_sprites(struct game *game) {
 /* New.
  */
  
-struct game *game_new() {
+struct game *game_new(int difficulty) {
   struct game *game=calloc(1,sizeof(struct game));
   if (!game) return 0;
   
   game->spriteid_next=1;
+  if (difficulty<DIFFICULTY_MIN) game->difficulty=DIFFICULTY_MIN;
+  else if (difficulty>DIFFICULTY_MAX) game->difficulty=DIFFICULTY_MAX;
+  else game->difficulty=difficulty;
   
   if (game_generate_map(game)<0) {
     game_del(game);
@@ -534,8 +545,8 @@ struct game *game_new() {
   }
   
   struct whodun_config config={
-    .suspectc=12,
-    .use_liars=0,
+    .suspectc=difficulty_suspectc(game->difficulty),
+    .extrac=difficulty_extra_clues(game->difficulty),
   };
   if (!(game->whodun=whodun_new(&config))) {
     game_del(game);

@@ -61,8 +61,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] I don't think we need to spawn Dot on the middle screen. Wouldn't a random screen be ok?
  - [x] Victim.
  - [x] Static signs, esp to describe gags.
- - [ ] Hello modal. Choose difficulty.
- - [ ] Redundant clues, maybe nix some gags, and world size, per difficulty.
+ - [x] Hello modal. Choose difficulty.
+ - [x] Redundant clues, maybe nix some gags, and world size, per difficulty.
  - [x] Gameover modal.
  - - Start the same, win or lose: Stop the music, show Dot pointing at the arrestee, and wait a beat.
  - [ ] Sound effects.
@@ -72,6 +72,9 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - - [ ] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
  
  - Nice to have.
+ - [ ] Before committing Accuse, ask the player to confirm too many times.
+ - [ ] Can we make the clues page scroll? Currently limiting suspects to 16 but I'd love to go to 20 for the hardest setting.
+ - - Actually I think we need this either way. At 16, I did reach the bottom line of the clues page.
  - [ ] System page in pause modal. Warp home, main menu, quit. Audio levels? Input? Cheats?
  - [ ] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal.
  - [ ] Refine clues, esp re bald and barefoot: "The kidnapper is not wearing none shoes."
