@@ -32,7 +32,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 ## TODO
 
  - [x] Sound effects.
- - [ ] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
+ - [x] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
  - [ ] Make the transistor show up better on pause modal; its leads blend in with the paper.
  - [ ] Before committing Accuse, ask the player to confirm too many times.
  - [ ] Can we make the clues page scroll? Currently limiting suspects to 16 but I'd love to go to 20 for the hardest setting.
@@ -53,3 +53,5 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] We're declining to spawn fruit when there's already something falling. Is that really necessary?
  - [ ] Visual feedback picking up thing.
  - [ ] I don't like the pencil-vs-eraser in suspects page. Make it travel less for the transition.
+ - [ ] Have B also dismiss dialogue.
+ - [ ] Ensure pause can't be summoned at gameover or hello.

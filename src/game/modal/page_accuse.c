@@ -36,14 +36,6 @@ static void _accuse_activate(struct page *page) {
   struct whodun_suspect *suspect=whodun_suspect_by_id(g.game->whodun,EXTRA->suspectid);
   if (!suspect) return;
   fprintf(stderr,"%s:%d:TODO: Begin a long chain of increasingly desparate 'are you sure' modals. For now, proceed directly with the arrest...\n",__FILE__,__LINE__);//TODO
-  if (suspect->suspectid==g.game->whodun->culprit) {//XXX The actual reporting etc will be done by modal_gameover
-    fprintf(stderr,"!!! CONGRATULATIONS !!! You caught the kidnapper.\n");
-  } else {
-    const char *genderstring=(suspect->propv[PROP_GENDER]==GENDER_MALE)?"man":"woman";
-    const char *name=0;
-    int namec=text_get_string(&name,1,suspect->name);
-    fprintf(stderr,"!!! INCORRECT !!! You sent an innocent %s, %.*s, to prison!\n",genderstring,namec,name);
-  }
   modals_drop_all();
   struct modal_args_gameover args={
     .suspectid_arrested=suspect->suspectid,

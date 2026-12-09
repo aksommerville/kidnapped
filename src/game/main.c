@@ -62,7 +62,7 @@ static void toggle_pause() {
     } else {
       // eg if you have a Things sub-modal open; ignore the Start stroke.
     }
-  } else {
+  } else if (!g.modalc) { // Only allow pause if there's no other modals (esp not hello or gameover!)
     modal=modal_spawn(&modal_type_pause,0,0);
   }
 }

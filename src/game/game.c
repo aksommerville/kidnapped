@@ -451,9 +451,9 @@ static int game_generate_sprites(struct game *game) {
    */
   int herocol=rand()%colc;
   int herorow=rand()%rowc;
-  x=herocol*NS_sys_mapw+NS_sys_mapw*0.5;
-  y=herorow*NS_sys_maph+NS_sys_maph*0.5;
-  if (!(sprite=sprite_spawn(game,x,y,RID_sprite_hero,0,0,0,0))) return -1;
+  x=game->startx=herocol*NS_sys_mapw+NS_sys_mapw*0.5;
+  y=game->starty=herorow*NS_sys_maph+NS_sys_maph*0.5;
+  if (!(sprite=sprite_spawn(game,game->startx,game->starty,RID_sprite_hero,0,0,0,0))) return -1;
   
   /* And the victim, close to the hero.
    */

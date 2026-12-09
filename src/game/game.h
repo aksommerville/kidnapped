@@ -66,6 +66,7 @@ struct game {
   
   double playtime;
   int difficulty; // Just for reference; I don't think we'll need it after construction.
+  double startx,starty; // Hero's starting position, for warping back to.
 };
 
 void game_del(struct game *game);
