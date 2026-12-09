@@ -35,10 +35,10 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
  - [x] Make the transistor show up better on pause modal; its leads blend in with the paper.
  - [x] Before committing Accuse, ask the player to confirm too many times.
- - [ ] Can we make the clues page scroll? Currently limiting suspects to 16 but I'd love to go to 20 for the hardest setting.
+ - [x] Can we make the clues page scroll? Currently limiting suspects to 16 but I'd love to go to 20 for the hardest setting.
  - - Actually I think we need this either way. At 16, I did reach the bottom line of the clues page.
  - - So then we can also use larger text and add some space between them. Or alternate colors (I guess we ought to be doing that already...)
- - [ ] System page in pause modal. Warp home, main menu, quit. Audio levels? Input? Cheats?
+ - [x] System page in pause modal. Warp home, main menu, quit. Audio levels? Input? Cheats?
  - [x] What if we generate the map from scratch instead of stitching resources? Would need neighbor-join logic but that's not a big deal. ...DECLINE, no need.
  - [ ] Make more map options, and pretty world graphics.
  - [ ] Refine clues, esp re bald and barefoot: "The kidnapper is not wearing none shoes."
@@ -56,3 +56,6 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] Have B also dismiss dialogue.
  - [ ] Ensure pause can't be summoned at gameover or hello.
  - [ ] When the chalkboard gets rewritten, can we blank it briefly?
+ - [ ] Allow pause to spawn when a dialogue is present but dismissing. Comes up a lot when somebody asks for a fruit and you move too fast.
+ - [ ] If you can reach a guy for talking, you must be able to reach him for giving! Giving should check the hero's focus action first.
+ - [ ] Sound effect for deleting character in text modal.

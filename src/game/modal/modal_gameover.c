@@ -270,19 +270,20 @@ static void _gameover_render(struct modal *modal) {
   
   /* Dot and Bernadette.
    */
+  int dotx=230;
   uint8_t dot_tile=0x00;
   if (MODAL->dottextc) dot_tile=0x03;
   uint8_t victim_tile=0x72;
   if (MODAL->victory&&(MODAL->afterclock>=1.500)) victim_tile=0x82;
   graf_set_image(&g.graf,RID_image_sprites);
-  graf_tile(&g.graf,200,spritey,dot_tile,EGG_XFORM_XREV);
-  graf_tile(&g.graf,220,spritey,victim_tile,EGG_XFORM_XREV);
+  graf_tile(&g.graf,dotx,spritey,dot_tile,EGG_XFORM_XREV);
+  graf_tile(&g.graf,dotx+20,spritey,victim_tile,EGG_XFORM_XREV);
   if (victim_tile==0x82) {
-    graf_tile(&g.graf,220,spritey-16,0x92,EGG_XFORM_XREV);
+    graf_tile(&g.graf,dotx+20,spritey-16,0x92,EGG_XFORM_XREV);
   }
   if (MODAL->dottextc) {
     graf_set_image(&g.graf,RID_image_fonttiles);
-    int x=200-(MODAL->dottextc*4)+4;
+    int x=dotx-(MODAL->dottextc*4)+4;
     const char *src=MODAL->dottext;
     for (i=MODAL->dottextc;i-->0;src++,x+=8) {
       graf_tile(&g.graf,x,spritey-NS_sys_tilesize,*src,0);

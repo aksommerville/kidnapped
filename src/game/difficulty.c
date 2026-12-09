@@ -15,11 +15,9 @@ const struct difprops {
   {     8,   3,2,2,   0,  0,   0,   0,   0,   0,   0,  0},
   {    10,   2,3,2,   0,  1,   1,   0,   1,   0,   0,  1},
   {    12,   1,3,3,   1,  1,   1,   1,   2,   0,   1,  2},
-  {    14,   0,4,3,   1,  1,   1,   1,   3,   2,   3,  2},
-  {    16,   0,4,4,   1,  1,   0,   1,   5,   5,   5,  5},
+  {    16,   0,4,3,   1,  1,   1,   1,   3,   2,   3,  2},
+  {    20,   0,4,3,   1,  1,   0,   1,   5,   5,   5,  5},
 };
-// The suspects page can now hold 20, but the clues page fills up around 18.
-// To do this right, we really need a scrolling clues page.
 
 #define SANE { if (dif<0) dif=0; else if (dif>4) dif=4; }
 
