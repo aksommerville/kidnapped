@@ -43,8 +43,7 @@ struct game;
 
 // (suspectid>0) tells some property of another suspect. For establishing my honesty, or possibly his.
 #define SUSPECTID_CULPRIT -1 /* Describe a property of the culprit. This is the usual case. */
-#define SUSPECTID_FACT    -2 /* Tell a plain fact about the world. For establishing honesty, or maybe as filler. */
-#define SUSPECTID_STATIC  -3 /* Just a canned string; (propid) is strix. */
+#define SUSPECTID_STATIC  -2 /* Just a canned string; (propid) is strix. */
 
 #define TRICK_NONE      0 /* Just tell me the clue. */
 #define TRICK_BRIBE     1 /* Must give me something first. qual=spriteid */

@@ -167,28 +167,33 @@ static int whodun_clue_text(
     const int color_strixv[]={84,85,86,87,88,89,90,91};
     int prop_strix;
     int template_strix;
-    //TODO COLOR_NONE for PROP_HAIRCOLOR and PROP_SHOESCOLOR needs different strings.
-    switch (clue->propid) {
+    int override_color=0;
+    if ((clue->propid==PROP_HAIRCOLOR)&&(clue->value==COLOR_NONE)) { // "None hair" => "bald"
+      template_strix=clue->negative?158:157;
+      override_color=159;
+    } else if ((clue->propid==PROP_SHOESCOLOR)&&(clue->value==COLOR_NONE)) { // "None shoes" => "barefoot"
+      template_strix=clue->negative?158:157;
+      override_color=160;
+    } else switch (clue->propid) { // All the rest follow simple patterns.
       // Build, gender, and honesty only have two values, so they are always phrased positively, even if the clue is modelled negative.
       case PROP_BUILD: if (clue->negative) template_strix=clue->value?66:67; else template_strix=clue->value?67:66; break;
       case PROP_GENDER: if (clue->negative) template_strix=clue->value?68:69; else template_strix=clue->value?69:68; break;
       case PROP_HONESTY: if (clue->negative) template_strix=clue->value?73:74; else template_strix=clue->value?74:73; break;
       // Other properties have various choices, mostly depending on pluralization.
       case PROP_HAIRCOLOR: prop_strix=80; if (clue->negative) template_strix=(speaker->suspectid&1)?75:79; else template_strix=(speaker->suspectid&1)?70:78; break;
-      case PROP_SHIRTCOLOR: prop_strix=81; if (clue->negative) template_strix=(speaker->suspectid&1)?77:79; else template_strix=(speaker->suspectid&1)?71:78; break;
+      case PROP_SHIRTCOLOR: prop_strix=81; if (clue->negative) template_strix=(speaker->suspectid&1)?77:79; else template_strix=(speaker->suspectid&1)?72:78; break;
       case PROP_PANTSCOLOR: prop_strix=82; if (clue->negative) template_strix=(speaker->suspectid&1)?76:75; else template_strix=(speaker->suspectid&1)?71:70; break;
       case PROP_SHOESCOLOR: prop_strix=83; if (clue->negative) template_strix=(speaker->suspectid&1)?76:75; else template_strix=(speaker->suspectid&1)?71:70; break;
       default: return -1;
     }
     struct text_insertion insv[]={
       {.mode='r',.r={.rid=1,.strix=name_strix}},
-      {.mode='r',.r={.rid=1,.strix=color_strixv[clue->value&7]}},
+      {.mode='r',.r={.rid=1,.strix=override_color?override_color:color_strixv[clue->value&7]}},
       {.mode='r',.r={.rid=1,.strix=prop_strix}},
     };
     return text_format_res(dst,dsta,1,template_strix,insv,3);
   }
     
-  //TODO SUSPECTID_FACT. If we're keeping that, decide how it works.
   return -1;
 }
 

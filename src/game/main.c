@@ -40,6 +40,43 @@ int egg_client_init() {
   //srand(0x6b14af6c);
   uint32_t seed=get_rand_seed();
   fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
+  
+  /* XXX Generate all possible clues for inspection.
+   * Not the garbage clues, or mangled by a trick, just the general assembled ones.
+   * ...looking good. The only weird ones now are "none shirt" and "none pants", which are actually never used (for decency's sake!)
+  {
+    struct whodun_config config={.suspectc=12};
+    struct whodun *whodun=whodun_new(&config);
+    struct game game={.whodun=whodun};
+    whodun->suspectv[0].cluec=1;
+    whodun->suspectv[0].cluev[0].suspectid=SUSPECTID_CULPRIT;
+    int prop=0; for (;prop<=5;prop++) {
+      whodun->suspectv[0].cluev[0].propid=prop;
+      int proptop;
+      if ((prop==PROP_GENDER)||(prop==PROP_BUILD)) proptop=1;
+      else proptop=7;
+      int value=0; for (;value<=proptop;value++) {
+        whodun->suspectv[0].cluev[0].value=value;
+        int suspectid=0; for (;suspectid<2;suspectid++) { // Some have alternate phrasings per speaker's suspectid.
+          whodun->suspectv[0].suspectid=suspectid;
+          int negative=0; for (;negative<2;negative++) {
+            whodun->suspectv[0].cluev[0].negative=negative;
+            // Not iterating (variation). It's only meaningful when tricks in play.
+            char msg[256];
+            int msgc=whodun_compose_text(msg,sizeof(msg),whodun,whodun->suspectv,0,&game);
+            if ((msgc<1)||(msgc>sizeof(msg))) {
+              fprintf(stderr,"!!! (%d,%d,%d,%d) msgc=%d\n",prop,value,suspectid,negative,msgc);
+            } else {
+              fprintf(stderr,"%.*s\n",msgc,msg);
+            }
+          }
+        }
+      }
+    }
+    whodun_del(whodun);
+    return -1;
+  }
+  /**/
 
   return 0;
 }

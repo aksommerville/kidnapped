@@ -67,9 +67,9 @@
 60 You can't make an apple pie without apples, unless you make it with something else.
 61 My favorite day is Tuesday.
 62 Potatoes and tomatoes belong to the same genus.
+63 Why are there so many trees indoors?
+64 The kidnapper took the baby goat.
 
-63 Mmpf grmbll nrrrgh, munch munch
-64 Zzz...
 65 The kidnapper
 66 %0 is skinny.
 67 %0 is fat.
@@ -174,3 +174,8 @@
 154
 155 he
 156 she
+
+157 %0 is %1.
+158 %0 is not %1.
+159 bald
+160 barefoot

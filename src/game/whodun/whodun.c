@@ -121,6 +121,8 @@ static int whodun_generate_puzzle(struct whodun *whodun,const struct whodun_conf
    * It's fine for suspects to rule themselves out. I mean, heck, that's what I'd do in an interrogration ;)
    */
   int extrac=config->extrac;
+  uint8_t garbagev[]={53,54,55,56,57,58,59,60,61,62,63,64};
+  int garbagec=sizeof(garbagev)/sizeof(garbagev[0]);
   for (i=whodun->suspectc,suspect=whodun->suspectv;i-->0;suspect++) {
     if (pendingc>0) {
       struct whodun_suspect *expose=pending[--pendingc];
@@ -153,10 +155,17 @@ static int whodun_generate_puzzle(struct whodun *whodun,const struct whodun_conf
       };
     } else {
       // We have nothing more to say, the puzzle is solvable.
-      // We can continue adding random clues now to make the puzzle easier.
-      // Or we could add garbage clues like "I had eggs for breakfast."
-      // Garbage clues are funny so let's do that.
-      int strix=53+rand()%10;
+      // Pick unique garbage clues until we run out, then repeat randomly.
+      // We shouldn't run out.
+      int strix;
+      if (garbagec>0) {
+        int p=rand()%garbagec;
+        strix=garbagev[p];
+        garbagec--;
+        memmove(garbagev+p,garbagev+p+1,garbagec-p);
+      } else {
+        strix=53+rand()%12;
+      }
       suspect->cluev[suspect->cluec++]=(struct whodun_clue){
         .suspectid=SUSPECTID_STATIC,
         .propid=strix,
