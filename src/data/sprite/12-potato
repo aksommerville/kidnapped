@@ -5,3 +5,5 @@ layer (u16)100
 name "potato"
 eat "Gained 3 HP."
 clue "some edible part of a plant whose leaves are deadly poisonous"
+clue "a crop first domesticated in Peru"
+clue "something vulnerable to infection by Phytophthora infestans"

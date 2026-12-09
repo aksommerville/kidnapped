@@ -5,3 +5,5 @@ layer (u16)100
 name "transistor"
 eat "Your compute capacity has increased, but not noticeably."
 clue "something that makes decisions"
+clue "something with three legs"
+clue "something I can use to amplify an analogue eletrical signal"

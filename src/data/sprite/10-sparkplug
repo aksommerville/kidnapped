@@ -5,3 +5,4 @@ layer (u16)100
 name "spark plug"
 eat "That might have been a mistake."
 clue "something that requires very high voltage"
+clue "something that screws into a combustion engine, but not diesel ones"

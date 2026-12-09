@@ -5,3 +5,5 @@ layer (u16)100
 name "camera"
 eat "Now it's taking pictures of your insides."
 clue "a thing that consumes light"
+clue "something that used to operate chemically but today is entirely electronic"
+clue "a tool to not use around Amish people"

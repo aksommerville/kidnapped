@@ -117,10 +117,15 @@ static void _dialogue_update(struct modal *modal,double elapsed) {
   if (MODAL->blackout) {
     if (!(g.input&EGG_BTN_SOUTH)) MODAL->blackout=0;
   } else {
-    if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) {
-      MODAL->transition=-1;
-      modal->capture=0;
-      sfx(dialogue_end);
+    if (
+      ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH))||
+      ((g.input&EGG_BTN_WEST)&&!(g.pvinput&EGG_BTN_WEST))
+    ) {
+      if (MODAL->transition>=0) {
+        MODAL->transition=-1;
+        modal->capture=0;
+        sfx(dialogue_end);
+      }
     }
   }
 }

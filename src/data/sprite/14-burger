@@ -5,3 +5,5 @@ layer (u16)100
 name "hamburger"
 eat "Gained 5 HP."
 clue "something made primarily out of cow"
+clue "something fried, or maybe grilled"
+clue "a place to put all these sliced tomatoes and pickles"

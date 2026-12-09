@@ -102,6 +102,7 @@ static void things_cb_activate(struct modal *modal,int strix) {
         int err=recipient->type->give_item(recipient,EXTRA->spriteid_focus);
         if (err>0) {
           game_thingv_remove(g.game,EXTRA->spriteid_focus);
+          page->owner->defunct=1; // Debatable: Dismiss the pause menu instantly when they accept it.
         }
       } break;
   }

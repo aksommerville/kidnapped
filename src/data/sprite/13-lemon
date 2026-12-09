@@ -5,3 +5,5 @@ layer (u16)100
 name "lemon"
 eat "Gained 1 HP."
 clue "something whose juice suppresses oxidation by polyphenol oxidase enzymes"
+clue "something whose most common variety is called \"Eureka\""
+clue "something to squeeze into my tea"

@@ -5,3 +5,5 @@ layer (u16)100
 name "cherry"
 eat "Gained 1 HP."
 clue "a fleshy drupe"
+clue "something named after Giresun, Turkiye"
+clue "something of which Turkiye is the world's leading producer"

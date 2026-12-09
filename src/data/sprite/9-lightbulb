@@ -5,3 +5,5 @@ layer (u16)100
 name "lightbulb"
 eat "You have become more enlightened."
 clue "something invented by an Ohioan"
+clue "something made primarily out of glass"
+clue "something that works best with alternating current"

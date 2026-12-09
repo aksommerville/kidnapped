@@ -4,4 +4,6 @@ type (u16:sprtype)thing
 layer (u16)100
 name "orange"
 eat "Gained 2 HP."
-clue "something that doesn't rhyme with anything"
+clue "what's on the table in the Arnolfini Portrait"
+clue "something whose juice is traditional at breakfast"
+clue "the fruit from Botticelli's Primavera"

@@ -39,14 +39,14 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Randomize suspect colors a little, and make them prettier.
  - [x] More options for suspect tiles. Currently only using 1/4 of available.
  - [x] Prefer useful suspects for all tricks. Some are willy-nilly right now.
- - [ ] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
- - [ ] Double-check all clues. Must be correct, unique, and googleable.
+ - [x] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
+ - [x] Double-check all clues. Must be correct, unique, and googleable.
  - [ ] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
  - [ ] Pick up fruit while it's falling.
  - [ ] We're declining to spawn fruit when there's already something falling. Is that really necessary?
  - [ ] Visual feedback picking up thing.
  - [ ] I don't like the pencil-vs-eraser in suspects page. Make it travel less for the transition.
- - [ ] Have B also dismiss dialogue.
+ - [x] Have B also dismiss dialogue.
  - [ ] When the chalkboard gets rewritten, can we blank it briefly?
  - [ ] Allow pause to spawn when a dialogue is present but dismissing. Comes up a lot when somebody asks for a fruit and you move too fast.
  - [ ] If you can reach a guy for talking, you must be able to reach him for giving! Giving should check the hero's focus action first.
