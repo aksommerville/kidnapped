@@ -120,7 +120,7 @@
 109 It can't be %0, %1 volunteers at the soup kitchen and coaches little league!
 110 No way! %0 is a pillar of the community!
 111 OK, we'll arrest %0 for kidnapping.
-112 (B) or (Start) to cancel, (A) to proceed.
+112 
 
 113 Read
 114 Chalkboard
@@ -161,3 +161,16 @@
 142 Warp home
 143 Main menu
 144 Quit
+
+145 Yes
+146 No
+147 I'm sure
+148 Wait, no
+149 Arrest him!
+150 Arrest her!
+151 Nevermind
+152 Yes please
+153 Don't
+154
+155 he
+156 she

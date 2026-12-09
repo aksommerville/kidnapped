@@ -10,6 +10,8 @@ struct accuse_extra {
   } labelv[LABEL_LIMIT];
   int labelc;
   int suspectid;
+  int confirm; // How many times have they said yes?
+  double suspense; // If >0, it's counting down to the next prompt.
 };
 
 #define EXTRA ((struct accuse_extra*)page->extra)
@@ -28,31 +30,123 @@ static void _accuse_del(struct page *page) {
   }
 }
 
+/* Callback from our many enum modals.
+ */
+ 
+static void accuse_cb_dialogue(struct modal *modal,int result) {
+  struct page *page=modal_enum_get_userdata(modal);
+  switch (result) {
+    case 145: case 147: case 149: case 150: case 152: {
+        EXTRA->confirm++;
+        if (EXTRA->confirm>=4) { // You survived the confirmation gauntlet!
+          modals_drop_all();
+          struct modal_args_gameover args={
+            .suspectid_arrested=EXTRA->suspectid,
+          };
+          struct modal *gameover=modal_spawn(&modal_type_gameover,&args,sizeof(args));
+        } else {
+          EXTRA->suspense=0.500;
+        }
+      } break;
+    default: {
+        EXTRA->confirm=0;
+        EXTRA->suspense=0.0;
+      }
+  }
+}
+
+static void accuse_next_modal(struct page *page) {
+  struct whodun_suspect *suspect=whodun_suspect_by_id(g.game->whodun,EXTRA->suspectid);
+  if (!suspect) return;
+  
+  /* Start with the default config.
+   */
+  struct text_insertion insv[]={
+    {.mode='r',.r={.rid=1,.strix=suspect->name}},
+    {.mode='s',.s={.v="",.c=0}},
+  };
+  struct modal_args_enum args={
+    .prompt_strix=105,
+    .prompt_insv=insv,
+    .prompt_insc=sizeof(insv)/sizeof(insv[0]),
+    .cb=accuse_cb_dialogue,
+    .userdata=page,
+  };
+  int optyes=145,optno=146;
+  
+  /* Adjust config for successive prompts.
+   */
+  switch (EXTRA->confirm) {
+    case 0: break; // already prepped
+    case 1: { // Always "Are you sure?"
+        args.prompt_strix=106;
+        optyes=147; // "I'm sure"
+      } break;
+    case 2: { // Three different variations on "But it can't be him!"
+        switch (rand()%3) {
+          case 0: {
+              args.prompt_strix=109;
+              insv[1].mode='r';
+              insv[1].r.rid=1;
+              insv[1].r.strix=(suspect->propv[PROP_GENDER]==GENDER_MALE)?155:156;
+            } break;
+          case 1: {
+              args.prompt_strix=110;
+            } break;
+          default: {
+              args.prompt_strix=(suspect->propv[PROP_GENDER]==GENDER_MALE)?107:108;
+            }
+        }
+        optyes=(suspect->propv[PROP_GENDER]==GENDER_MALE)?149:150;
+        optno=148;
+      } break;
+    case 3: { // Last chance.
+        args.prompt_strix=111;
+        optyes=152;
+        optno=(rand()&1)?153:151;
+      } break;
+  }
+  
+  /* Spawn it!
+   * The order of Yes and No, and the default choice, are randomized each time.
+   */
+  struct modal *modal=modal_spawn(&modal_type_enum,&args,sizeof(args));
+  if (rand()&1) {
+    modal_enum_add_option(modal,optyes,1);
+    modal_enum_add_option(modal,optno,1);
+  } else {
+    modal_enum_add_option(modal,optno,1);
+    modal_enum_add_option(modal,optyes,1);
+  }
+  modal_enum_set_default(modal,(rand()&1)?optyes:optno);
+}
+
 /* Activate.
  */
  
 static void _accuse_activate(struct page *page) {
   if (!EXTRA->suspectid) return;
-  struct whodun_suspect *suspect=whodun_suspect_by_id(g.game->whodun,EXTRA->suspectid);
-  if (!suspect) return;
-  fprintf(stderr,"%s:%d:TODO: Begin a long chain of increasingly desparate 'are you sure' modals. For now, proceed directly with the arrest...\n",__FILE__,__LINE__);//TODO
-  modals_drop_all();
-  struct modal_args_gameover args={
-    .suspectid_arrested=suspect->suspectid,
-  };
-  struct modal *modal=modal_spawn(&modal_type_gameover,&args,sizeof(args));
+  if (EXTRA->confirm||(EXTRA->suspense>0.0)) return; // Already in progress.
+  accuse_next_modal(page);
 }
 
 /* Unfocus.
  */
  
 static void _accuse_unfocus(struct page *page) {
+  EXTRA->confirm=0;
+  EXTRA->suspense=0.0;
 }
 
 /* Update.
  */
  
 static void _accuse_update(struct page *page,double elapsed) {
+  if (EXTRA->suspense>0.0) {
+    if ((EXTRA->suspense-=elapsed)<=0.0) {
+      accuse_next_modal(page);
+    }
+  }
 }
 
 /* Render.

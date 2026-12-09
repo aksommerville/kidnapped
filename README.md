@@ -33,8 +33,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
  - [x] Sound effects.
  - [x] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
- - [ ] Make the transistor show up better on pause modal; its leads blend in with the paper.
- - [ ] Before committing Accuse, ask the player to confirm too many times.
+ - [x] Make the transistor show up better on pause modal; its leads blend in with the paper.
+ - [x] Before committing Accuse, ask the player to confirm too many times.
  - [ ] Can we make the clues page scroll? Currently limiting suspects to 16 but I'd love to go to 20 for the hardest setting.
  - - Actually I think we need this either way. At 16, I did reach the bottom line of the clues page.
  - - So then we can also use larger text and add some space between them. Or alternate colors (I guess we ought to be doing that already...)
@@ -55,3 +55,4 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] I don't like the pencil-vs-eraser in suspects page. Make it travel less for the transition.
  - [ ] Have B also dismiss dialogue.
  - [ ] Ensure pause can't be summoned at gameover or hello.
+ - [ ] When the chalkboard gets rewritten, can we blank it briefly?
