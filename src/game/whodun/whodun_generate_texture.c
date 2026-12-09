@@ -77,6 +77,7 @@ static uint32_t random_skin_color() {
     case 3: return shake_color(0xa68741);
     case 4: return shake_color(0xe4ab92);
   }
+  return 0x808080ff;
 }
 
 static uint32_t randomish_color(int id) {

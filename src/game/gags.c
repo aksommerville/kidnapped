@@ -119,22 +119,24 @@ static int game_generate_quantum(struct game *game) {
     /* Make a second one nearby.
      */
     struct sprite *b=0;
-    int panic=20;
-    while (panic-->0) {
-      double dx=2.0+((rand()&0xffff)*6.0)/65535.0;
-      double dy=2.0+((rand()&0xffff)*6.0)/65535.0;
-      double x=a->x,y=a->y;
-      switch (rand()&3) {
-        case 0: x+=dx; y+=dy; break;
-        case 1: x+=dx; y-=dy; break;
-        case 2: x-=dx; y+=dy; break;
-        case 3: x-=dx; y-=dy; break;
-      }
-      if ((x<1.0)||(y<1.0)||(x>game->w-1.0)||(y>game->h-1.0)) continue;
-      if (sprite_test_position(game,x,y,1.0)) {
-        uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
-        b=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0);
-        break;
+    int w=20,h=14;
+    int x0=(int)a->x-(w>>1);
+    int y0=(int)a->y-(h>>1);
+    if (x0<0) { w+=x0; x0=0; }
+    if (y0<0) { h+=y0; y0=0; }
+    if (x0+w>game->w) w=game->w-x0;
+    if (y0+h>game->h) h=game->h-y0;
+    if ((w>0)&&(h>0)) {
+      int panic=20;
+      while (panic-->0) {
+        double x=x0+rand()%w+0.5;
+        double y=y0+rand()%h+0.5;
+        if ((x<1.0)||(y<1.0)||(x>game->w-1.0)||(y>game->h-1.0)) continue;
+        if (sprite_test_position(game,x,y,1.0)) {
+          uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
+          b=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0);
+          break;
+        }
       }
     }
     if (!b) continue; // Couldn't manage it, no worries, forget this guy.

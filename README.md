@@ -31,7 +31,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
 ## TODO
 
- - [ ] !!! 0x6b193223 dif=5. One of the quantum doppelgangers ended up blocking a door.
+ - [x] !!! 0x6b193223 dif=5. One of the quantum doppelgangers ended up blocking a door.
  - - Forcing to proper cell positions should fix it; right now they're continuous.
  - [ ] Make more map options, and pretty world graphics.
  - [x] Refine clues, esp re bald and barefoot: "The kidnapper is not wearing none shoes."
