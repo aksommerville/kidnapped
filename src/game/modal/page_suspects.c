@@ -224,15 +224,16 @@ static void _suspects_render(struct page *page,int x,int y,int w,int h) {
     int peny=EXTRA->selp/COLC;
     penx=bx0+penx*COLW;
     peny=by0+peny*ROWH-11;
+    uint8_t tileid=0x13;
     uint8_t xform=0;
     suspect=(EXTRA->selp<g.game->whodun->suspectc)?(g.game->whodun->suspectv+EXTRA->selp):0;
     if (suspect&&suspect->crossout) {
-      penx-=10;
-      xform=EGG_XFORM_YREV;
+      penx+=4;
+      tileid=0x07;
     } else {
       penx+=10;
     }
-    graf_tile(&g.graf,penx,peny,0x13,xform);
+    graf_tile(&g.graf,penx,peny,tileid,xform);
   }
 }
 

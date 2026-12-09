@@ -72,6 +72,30 @@ static void _dialogue_context_action(struct sprite *sprite,int action,struct spr
   }
 }
 
+static int _dialogue_give_item(struct sprite *sprite,int spriteid) {
+
+  // Most dialogue sprites are signs. They can't be given things because they lack moral imperative.
+  // The only dialogue sprite that it makes sense to give things to is Bernadette.
+  if (sprite->rid!=RID_sprite_victim) return 0;
+  
+  const char *text="Thanks but I'd rather have my baby goat back.";
+  int textc=0;
+  while (text[textc]) textc++;
+  struct modal_args_dialogue args={
+    .text=text,
+    .textc=textc,
+    .bgcolor=0x000000ff,
+    .fgcolor=0xffffffff,
+    .speaker=sprite,
+    .caption=SPRITE->name,
+    .captionc=SPRITE->namec,
+    .captioncolor=0xffff00ff,
+    .skip_fade_in=1,
+  };
+  struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+  return 0;
+}
+
 const struct sprite_type sprite_type_dialogue={
   .name="dialogue",
   .objlen=sizeof(struct sprite_dialogue),
@@ -79,4 +103,5 @@ const struct sprite_type sprite_type_dialogue={
   .update=_dialogue_update,
   .get_context_action=_dialogue_get_context_action,
   .context_action=_dialogue_context_action,
+  .give_item=_dialogue_give_item,
 };

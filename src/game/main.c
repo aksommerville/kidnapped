@@ -99,8 +99,21 @@ static void toggle_pause() {
     } else {
       // eg if you have a Things sub-modal open; ignore the Start stroke.
     }
-  } else if (!g.modalc) { // Only allow pause if there's no other modals (esp not hello or gameover!)
-    modal=modal_spawn(&modal_type_pause,0,0);
+  } else { // Begin pause if there's no capture modal.
+    // It's important to check for capture and not just defunct or (modalc==0) because we DO want to be pausable while a dialogue is dismissing.
+    int have_capture=0;
+    int i=g.modalc;
+    struct modal **p=g.modalv;
+    for (;i-->0;p++) {
+      modal=*p;
+      if (modal->capture&&!modal->defunct) {
+        have_capture=1;
+        break;
+      }
+    }
+    if (!have_capture) {
+      modal=modal_spawn(&modal_type_pause,0,0);
+    }
   }
 }
 

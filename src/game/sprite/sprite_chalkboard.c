@@ -7,6 +7,7 @@ struct sprite_chalkboard {
   uint8_t tileid0;
   double pushtime; // Timestamp at the last frame when I got pushed.
   int candidate_spriteid; // Nearby sprite that might be eligible to write on me.
+  double rewrite_clock; // Counts down from when we start writing, until the tile should update. It reverts to blank briefly.
 };
 
 #define SPRITE ((struct sprite_chalkboard*)sprite)
@@ -44,13 +45,21 @@ static void chalkboard_maybe_get_wrote(struct sprite *sprite,int nun_spriteid) {
   SPRITE->suspectid=suspectid;
   SPRITE->writer_spriteid=nun->spriteid;
   sprite_witness_write_on_chalkboard(nun,sprite);
-  sprite->tileid=SPRITE->tileid0+1;
+  sprite->tileid=SPRITE->tileid0;
+  SPRITE->rewrite_clock=0.500;
 }
 
 /* Update.
  */
  
 static void _chalkboard_update(struct sprite *sprite,double elapsed) {
+
+  if (SPRITE->rewrite_clock>0.0) {
+    SPRITE->rewrite_clock-=elapsed;
+    if (SPRITE->rewrite_clock<=0.0) {
+      sprite->tileid=SPRITE->tileid0+1;
+    }
+  }
 
   /* After a push ends, consider taking new text from a nun.
    */

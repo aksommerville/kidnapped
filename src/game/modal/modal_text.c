@@ -106,6 +106,7 @@ static void text_cb(struct modal *modal,int result) {
 static void text_cancel(struct modal *modal) {
   if (MODAL->entryc>0) {
     MODAL->entryc--;
+    sfx(text_delete);
   } else {
     text_cb(modal,0);
     modal->defunct=1;

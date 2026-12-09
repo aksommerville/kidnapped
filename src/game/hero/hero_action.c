@@ -5,6 +5,15 @@
  
 struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct sprite *sprite,void *userdata),void *userdata) {
   if (!sprite||(sprite->type!=&sprite_type_hero)) return 0;
+  
+  // If we've already queued something up, return it.
+  // This is relevant for when action_spriteid gets set by _hero_bump.
+  if (SPRITE->action&&SPRITE->action_spriteid) {
+    struct sprite *target=sprite_by_id(sprite->game,SPRITE->action_spriteid);
+    if (target) return target;
+  }
+  
+  // Search in my last direction of motion.
   double x=sprite->x+SPRITE->facedx;
   double y=sprite->y+SPRITE->facedy;
   struct sprite **otherp=sprite->game->spritev;

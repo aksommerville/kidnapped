@@ -32,12 +32,3 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 ## TODO
 
  - [ ] Make more map options, and pretty world graphics.
- - [x] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
- - [x] Pick up fruit while it's falling.
- - [x] We're declining to spawn fruit when there's already something falling. Is that really necessary?
- - [x] Visual feedback picking up thing.
- - [ ] I don't like the pencil-vs-eraser in suspects page. Make it travel less for the transition.
- - [ ] When the chalkboard gets rewritten, can we blank it briefly?
- - [ ] Allow pause to spawn when a dialogue is present but dismissing. Comes up a lot when somebody asks for a fruit and you move too fast.
- - [ ] If you can reach a guy for talking, you must be able to reach him for giving! Giving should check the hero's focus action first.
- - [ ] Sound effect for deleting character in text modal.
