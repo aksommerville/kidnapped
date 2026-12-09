@@ -31,4 +31,5 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
 ## TODO
 
- - [ ] Make more map options, and pretty world graphics.
+ - [x] Make more map options, and pretty world graphics.
+ - [ ] 0x6b1985c1: Sprites spawned left and right of a tree and the tree can't shake now.
