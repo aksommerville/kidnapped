@@ -28,8 +28,3 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - 2026-12-12 S COGG Christmas Party. Try hard to be finished before that so we can show it off there.
  - 2026-12-13 U Submit before EOD.
  - 2026-12-14 M Jam ends at 13:00. It's a Monday but I'll be off work. Can use this morning for final emergency fixes.
-
-## TODO
-
- - [x] Make more map options, and pretty world graphics.
- - [ ] 0x6b1985c1: Sprites spawned left and right of a tree and the tree can't shake now.

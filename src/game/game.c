@@ -212,6 +212,7 @@ static int game_5x3_vacant(const struct game *game,int x,int y) {
 }
 
 /* Choose position for a new sprite.
+ * Zero if we can't find one.
  */
  
 static int game_choose_sprite_position(double *x,double *y,struct game *game,int wide) {
@@ -402,14 +403,6 @@ static int game_generate_sign(struct game *game,struct whodun_suspect *suspect,i
  */
  
 static int game_generate_signs(struct game *game) {
-/*
-137 Nuns have taken a vow of silence. Talking to them won't work.
-138 "Please be patient with visitors from Abroad.\nWith some care, you can hear through their accent."
-139 "Watch for physicists entangled by a recent botched experiment.\nTheir position and velocity can't be known at the same time."
-140 If you need something, try shaking a tree.
-The Elsewhere gag doesn't get a hint sign; I feel it's self-explanatory.
-Ditto for the Password Troll, I mean, he is the very definition of self-explanatory. (do i need to explain that?)
-*/
   int nun_done=0,abroad_done=0,quantum_done=0,bribe_done=0;
   struct whodun_suspect *suspect=game->whodun->suspectv;
   int i=game->whodun->suspectc;

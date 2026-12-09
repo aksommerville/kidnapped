@@ -37,7 +37,7 @@ int egg_client_init() {
 
   srand_auto();
   
-  //srand(0x6b14af6c);
+  //srand(0x6b1985c1);
   uint32_t seed=get_rand_seed();
   fprintf(stderr,"%s: Random seed 0x%08x\n",__func__,seed);
   

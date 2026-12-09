@@ -172,7 +172,7 @@ static int game_generate_quantum(struct game *game) {
         double x=x0+rand()%w+0.5;
         double y=y0+rand()%h+0.5;
         if ((x<1.0)||(y<1.0)||(x>game->w-1.0)||(y>game->h-1.0)) continue;
-        if (sprite_test_position(game,x,y,1.0)) {
+        if (sprite_test_position(game,x,y,1.5)) {
           uint8_t arg[4]={suspect->suspectid>>8,suspect->suspectid,0,0};
           b=sprite_spawn(game,x,y,RID_sprite_witness,arg,0,0,0);
           break;
@@ -326,7 +326,7 @@ static int game_generate_nuns(struct game *game) {
       sx=bx+rand()%bw+0.5;
       sy=by+rand()%bh+0.5;
       // Don't worry about blocking doorways. They're all two meters wide and we're testing a 1-meter radius from a cell center.
-      if (sprite_test_position(game,sx,sy,1.0)) {
+      if (sprite_test_position(game,sx,sy,1.5)) {
         ok=1;
         break;
       }
