@@ -96,6 +96,7 @@ static void hero_update_motion(struct sprite *sprite,double elapsed) {
 
 static void _hero_update(struct sprite *sprite,double elapsed) {
   if (SPRITE->pushing>0.0) SPRITE->pushing-=elapsed;
+  if (SPRITE->pickup_clock>0.0) SPRITE->pickup_clock-=elapsed;
   hero_update_motion(sprite,elapsed);
 }
 
@@ -153,6 +154,17 @@ static void _hero_render(struct sprite *sprite,int x,int y) {
  
 void hero_render_post(struct sprite *sprite,int x,int y) {
   if (!sprite||(sprite->type!=&sprite_type_hero)) return;
+  
+  /* Blinking thing if we just picked it up.
+   */
+  if (SPRITE->pickup_clock>0.0) {
+    if (((int)(SPRITE->pickup_clock*8.000))&1) {
+      graf_tile(&g.graf,x,y-NS_sys_tilesize,SPRITE->pickup_tileid,0);
+    }
+  }
+  
+  /* Action indicator.
+   */
   uint8_t tileid=0;
   switch (SPRITE->action) {
     case 92: tileid=0x22; break; // Talk
@@ -178,3 +190,12 @@ const struct sprite_type sprite_type_hero={
   .render=_hero_render,
   .bump=_hero_bump,
 };
+
+/* Odd public entry points.
+ */
+
+void sprite_hero_highlight_pickup(struct sprite *sprite,uint8_t tileid) {
+  if (!sprite||(sprite->type!=&sprite_type_hero)) return;
+  SPRITE->pickup_tileid=tileid;
+  SPRITE->pickup_clock=1.500;
+}

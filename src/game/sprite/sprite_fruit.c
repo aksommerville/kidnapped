@@ -5,6 +5,7 @@ struct sprite_fruit {
   double dx,dy;
   double bottom;
   int next_spriteid;
+  int next_is_thing;
 };
 
 #define SPRITE ((struct sprite_fruit*)sprite)
@@ -23,6 +24,10 @@ static int _fruit_init(struct sprite *sprite) {
   struct cmdlist_entry cmd;
   while (cmdlist_reader_next(&cmd,&reader)>0) {
     switch (cmd.opcode) {
+      case CMD_sprite_type: {
+          int t=(cmd.arg[0]<<8)|cmd.arg[1];
+          if (t==NS_sprtype_thing) SPRITE->next_is_thing=1;
+        } break;
       case CMD_sprite_tile: {
           sprite->tileid=cmd.arg[0];
           sprite->xform=cmd.arg[1];
@@ -53,9 +58,26 @@ static void _fruit_update(struct sprite *sprite,double elapsed) {
       if (next) {
         sprite_force_legal_position(next);
       }
+      return;
     }
   } else {
     SPRITE->dy+=8.0*elapsed;
+  }
+  
+  /* If we're very near the hero, and our next sprite is a thing (as opposed to chalkboard), convert immediately.
+   * The idea is you can catch fruit in the air.
+   * But we don't do the things logic; let sprite_thing handle that.
+   */
+  if (SPRITE->next_is_thing&&sprite->game->hero) {
+    const double thresh=0.400; // A little narrower than sprite_thing's threshold, to be on the safe side.
+    double dx=sprite->game->hero->x-sprite->x;
+    double dy=sprite->game->hero->y-sprite->y;
+    if ((dx>=-thresh)&&(dx<=thresh)&&(dy>=-thresh)&&(dy<=thresh)) {
+      // No need for sprite_force_legal_position() because this is only for things, not chalkboards.
+      if (sprite_spawn(sprite->game,sprite->x,sprite->y,SPRITE->next_spriteid,0,0,0,0)) {
+        sprite->defunct=1;
+      }
+    }
   }
 }
 
@@ -68,3 +90,11 @@ const struct sprite_type sprite_type_fruit={
   .init=_fruit_init,
   .update=_fruit_update,
 };
+
+/* Public accessors.
+ */
+ 
+int sprite_fruit_get_final_rid(const struct sprite *sprite) {
+  if (!sprite||(sprite->type!=&sprite_type_fruit)) return 0;
+  return SPRITE->next_spriteid;
+}

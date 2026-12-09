@@ -32,7 +32,7 @@ static void _thing_update(struct sprite *sprite,double elapsed) {
       if (game_thingv_add(sprite->game,sprite->rid)>0) {
         sprite->defunct=1;
         sfx(pickup);
-        //TODO visual feedback?
+        sprite_hero_highlight_pickup(sprite->game->hero,sprite->tileid);
       }
     }
   }

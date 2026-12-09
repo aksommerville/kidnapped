@@ -14,6 +14,8 @@ struct sprite_hero {
   int animframe;
   double pushing;
   double footfallclock;
+  uint8_t pickup_tileid;
+  double pickup_clock;
 };
 
 #define SPRITE ((struct sprite_hero*)sprite)

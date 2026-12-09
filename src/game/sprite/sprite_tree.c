@@ -148,7 +148,6 @@ static void _tree_update(struct sprite *sprite,double elapsed) {
  */
  
 static void tree_shake(struct sprite *sprite) {
-  //sfx(tree_shake);
   SPRITE->shakeclock=0.0;
   SPRITE->shakeframe=10;
   SPRITE->throw_frame=11; // By default, >shakeframe to not throw anything.
@@ -158,8 +157,7 @@ static void tree_shake(struct sprite *sprite) {
    */
   if (game_thingv_search(sprite->game,SPRITE->throw_spriteid)>=0) return;
   
-  /* If there is fruit in the air, don't create a new one.
-   * We don't know if it's ours or where it's going to land. (we *could* know these things, just who cares).
+  /* If my fruit is already in the air, don't create a new one.
    * If we bear chalkboards, defunct any currently extant chalkboard.
    * This is kind of a safety measure, in case you push a chalkboard such that it blocks movement.
    * For non-chalkboard trees, if we see an instance of our fruit afield, just decline to drop another.
@@ -170,7 +168,10 @@ static void tree_shake(struct sprite *sprite) {
     for (;otheri-->0;otherp++) {
       struct sprite *other=*otherp;
       if (other->defunct) continue;
-      if (other->type==&sprite_type_fruit) return; // No new fruit until this one lands.
+      if (other->type==&sprite_type_fruit) { // No new fruit until this one lands.
+        if (sprite_fruit_get_final_rid(other)==RID_sprite_chalkboard) return;
+        continue;
+      }
       if (other->type==&sprite_type_chalkboard) {
         other->defunct=1;
       }
@@ -179,7 +180,10 @@ static void tree_shake(struct sprite *sprite) {
     for (;otheri-->0;otherp++) {
       struct sprite *other=*otherp;
       if (other->defunct) continue;
-      if (other->type==&sprite_type_fruit) return; // No new fruit until this one lands.
+      if (other->type==&sprite_type_fruit) { // If it's my fruit, decline to drop another.
+        if (sprite_fruit_get_final_rid(other)==SPRITE->throw_spriteid) return;
+        continue;
+      }
       if (other->rid==SPRITE->throw_spriteid) return;
     }
   }

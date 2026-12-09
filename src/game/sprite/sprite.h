@@ -139,6 +139,7 @@ FOR_EACH_SPRTYPE
 void hero_render_post(struct sprite *sprite,int x,int y);
 void hero_trigger_action(struct sprite *sprite);
 struct sprite *sprite_hero_looking_at(struct sprite *sprite,int (*filter)(struct sprite *sprite,void *userdata),void *userdata);
+void sprite_hero_highlight_pickup(struct sprite *sprite,uint8_t tileid);
 
 int sprite_witness_get_suspectid(const struct sprite *sprite);
 struct sprite *sprite_witness_by_suspectid(struct game *game,int suspectid);
@@ -157,5 +158,7 @@ int sprite_tree_get_rendezvous_spriteid(const struct sprite *sprite);
 void sprite_tree_set_rendezvous(struct sprite *sprite,int witness_spriteid,double when);
 int sprite_tree_get_fruit_name(void *dstpp,const struct sprite *sprite);
 uint8_t sprite_tree_get_fruit_tileid(const struct sprite *sprite);
+
+int sprite_fruit_get_final_rid(const struct sprite *sprite);
 
 #endif

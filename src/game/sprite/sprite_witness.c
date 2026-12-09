@@ -223,6 +223,24 @@ static int _witness_give_item(struct sprite *sprite,int spriteid) {
     return 1;
   }
   
+  /* Nuns have taken a vow of silence, so their rejection message is in the third person; they're not the ones saying it.
+   * The Lord is saying it.
+   * Also they've taken a vow of poverty, so it's always rejection here.
+   */
+  if (suspect->trick==TRICK_SILENCE) {
+    const char *text;
+    int textc=text_get_string(&text,1,154); // Tempteth not my nuns!
+    struct modal_args_dialogue args={
+      .text=text,
+      .textc=textc,
+      .bgcolor=0x000000ff,
+      .fgcolor=0xffffffff,
+      .skip_fade_in=1,
+    };
+    struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
+    return 0;
+  }
+  
   const char *text;
   int textc=text_get_string(&text,1,115); // I don't want.
   struct modal_args_dialogue args={

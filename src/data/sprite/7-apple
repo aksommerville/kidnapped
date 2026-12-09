@@ -5,5 +5,5 @@ layer (u16)100
 name "apple"
 eat "Gained 2 HP."
 clue "something that Linnaeus called Pyrus malus, but today we call Malus domestica"
-clue "the fruit that the serpent recommend to Eve"
+clue "the fruit that the serpent recommended to Eve"
 clue "something whose first American cultivar was grown by William Blaxton"
