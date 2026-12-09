@@ -144,3 +144,31 @@ void play_song(int rid) {
   g.song_playing=rid;
   egg_play_song(1,rid,1,0.500,0.0);
 }
+
+void kidnapped_sfx(int rid) {
+  
+  /* Drop defunct blackouts and check whether this one is already blacked out.
+   */
+  double now=egg_time_real();
+  double old_enough=now-0.050; // No faster than 20 Hz.
+  struct sfx_blackout *blackout=g.sfx_blackoutv+g.sfx_blackoutc-1;
+  int i=g.sfx_blackoutc;
+  for (;i-->0;blackout--) {
+    if (blackout->when<=old_enough) {
+      g.sfx_blackoutc--;
+      memmove(blackout,blackout+1,sizeof(struct sfx_blackout)*(g.sfx_blackoutc-i));
+    } else if (blackout->rid==rid) {
+      return; // Too soon.
+    }
+  }
+  
+  /* If we have too many blackouts, it means we have too many sounds playing.
+   * Nix the new one.
+   */
+  if (g.sfx_blackoutc>=SFX_BLACKOUT_LIMIT) return;
+  blackout=g.sfx_blackoutv+g.sfx_blackoutc++;
+  blackout->rid=rid;
+  blackout->when=now;
+  
+  egg_play_sound(rid,1.000,0.000);
+}

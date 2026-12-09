@@ -31,7 +31,8 @@ static void _thing_update(struct sprite *sprite,double elapsed) {
     if ((dx>=-thresh)&&(dx<=thresh)&&(dy>=-thresh)&&(dy<=thresh)) {
       if (game_thingv_add(sprite->game,sprite->rid)>0) {
         sprite->defunct=1;
-        //TODO sound effect and fireworks
+        sfx(pickup);
+        //TODO visual feedback?
       }
     }
   }

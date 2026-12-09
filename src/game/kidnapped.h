@@ -18,6 +18,8 @@
 #define FBW 320
 #define FBH 192
 
+#define SFX_BLACKOUT_LIMIT 8
+
 extern struct g {
   void *rom;
   int romc;
@@ -42,6 +44,12 @@ extern struct g {
   // Lazy cache of sprites' principal tile. We need this for the things page in the pause menu.
   // Only the first 255 sprites can participate. If we have more sprites than that, god help us.
   uint8_t tileid_for_spriteidv[256];
+  
+  struct sfx_blackout {
+    int rid;
+    double when; // egg_time_real(), when it played.
+  } sfx_blackoutv[SFX_BLACKOUT_LIMIT];
+  int sfx_blackoutc;
 } g;
 
 int res_init();
@@ -49,6 +57,8 @@ int res_search(int tid,int rid);
 int res_get(void *dstpp,int tid,int rid);
 
 void play_song(int rid);
+void kidnapped_sfx(int rid);
+#define sfx(tag) kidnapped_sfx(RID_sound_##tag)
 
 uint8_t tileid_for_spriteid(int spriteid);
 

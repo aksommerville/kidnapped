@@ -40,6 +40,7 @@ static void chalkboard_maybe_get_wrote(struct sprite *sprite,int nun_spriteid) {
   if (!suspect) return; // oops?
   if (suspect->trick!=TRICK_SILENCE) return; // oops? Why does the witness think she's a nun? She's an imposter! Must be Whoopi Goldberg.
   if ((SPRITE->suspectid==suspectid)&&(SPRITE->writer_spriteid==nun_spriteid)) return; // Already got this message, don't trigger it again.
+  sfx(chalkboard);
   SPRITE->suspectid=suspectid;
   SPRITE->writer_spriteid=nun->spriteid;
   sprite_witness_write_on_chalkboard(nun,sprite);

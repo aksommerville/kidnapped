@@ -81,6 +81,7 @@ static void hello_move(struct modal *modal,int dx) {
   MODAL->difficulty+=dx;
   if (MODAL->difficulty<DIFFICULTY_MIN) MODAL->difficulty=DIFFICULTY_MIN;
   else if (MODAL->difficulty>DIFFICULTY_MAX) MODAL->difficulty=DIFFICULTY_MAX;
+  else sfx(uimotion);
 }
 
 /* Update.
@@ -105,6 +106,7 @@ static void _hello_update(struct modal *modal,double elapsed) {
         fprintf(stderr,"ERROR: Failed to instantiate game.\n");
         egg_terminate(1);
       }
+      sfx(start_game);
       // Game needs an update to establish its camera bounds.
       // There must be better ways to handle this, but meh. Just fake an update.
       game_update(g.game,0.016666);

@@ -52,6 +52,7 @@ static void hero_update_motion(struct sprite *sprite,double elapsed) {
   if (!SPRITE->indx&&!SPRITE->indy) {
     SPRITE->animclock=0.0;
     SPRITE->animframe=0;
+    SPRITE->footfallclock=0.030; // Don't revert to zero -- if the next motion begins with a push, we want the first sound to be squeaky_wheel
     return;
   }
   
@@ -59,6 +60,13 @@ static void hero_update_motion(struct sprite *sprite,double elapsed) {
   if ((SPRITE->animclock-=elapsed)<=0.0) {
     SPRITE->animclock+=0.200;
     if (++(SPRITE->animframe)>=4) SPRITE->animframe=0;
+  }
+  
+  // Footfall sounds, which I guess are a class of animation.
+  if ((SPRITE->footfallclock-=elapsed)<=0.0) {
+    SPRITE->footfallclock+=0.150;
+    if (SPRITE->pushing>0.0) sfx(squeaky_wheel);
+    else sfx(footfall);
   }
   
   // Zero the context action. While moving, it needs to get rediscovered each frame.

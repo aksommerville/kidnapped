@@ -31,7 +31,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
 ## TODO
 
- - [ ] Sound effects.
+ - [x] Sound effects.
  - [ ] Include a "warp home" option in the System menu in case a user improbably gets stuck behind a pushable. That warping should also kill the pushables.
  - [ ] Make the transistor show up better on pause modal; its leads blend in with the paper.
  - [ ] Before committing Accuse, ask the player to confirm too many times.
@@ -48,3 +48,8 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [ ] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
  - [ ] Double-check all clues. Must be correct, unique, and googleable.
  - [ ] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
+ - [ ] Pick up fruit while it's falling.
+ - [ ] Difficulty 4 is currently too sparse. Probly be ok once we can up the suspect count? Drop to 4x3 if needed.
+ - [ ] We're declining to spawn fruit when there's already something falling. Is that really necessary?
+ - [ ] Visual feedback picking up thing.
+ - [ ] I don't like the pencil-vs-eraser in suspects page. Make it travel less for the transition.

@@ -106,6 +106,17 @@ static void tree_spawn_rendezvous(struct sprite *sprite) {
   SPRITE->rendezvous_tileid=0;
 }
 
+/* Play one of the three shake sounds.
+ */
+ 
+static void tree_noise(struct sprite *sprite) {
+  switch (rand()%3) {
+    case 0: sfx(tree_shake1); break;
+    case 1: sfx(tree_shake2); break;
+    case 2: sfx(tree_shake3); break;
+  }
+}
+
 /* Update.
  */
  
@@ -119,8 +130,8 @@ static void _tree_update(struct sprite *sprite,double elapsed) {
       if (SPRITE->shakeframe==SPRITE->throw_frame) {
         tree_spawn_fruit(sprite);
       } else switch (SPRITE->shakeframe&3) {
-        case 1: tree_spawn_leaf(sprite,-1); break;
-        case 3: tree_spawn_leaf(sprite,1); break;
+        case 1: tree_spawn_leaf(sprite,-1); tree_noise(sprite); break;
+        case 3: tree_spawn_leaf(sprite,1); tree_noise(sprite); break;
       }
     }
   }
@@ -137,6 +148,7 @@ static void _tree_update(struct sprite *sprite,double elapsed) {
  */
  
 static void tree_shake(struct sprite *sprite) {
+  //sfx(tree_shake);
   SPRITE->shakeclock=0.0;
   SPRITE->shakeframe=10;
   SPRITE->throw_frame=11; // By default, >shakeframe to not throw anything.

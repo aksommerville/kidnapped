@@ -92,6 +92,8 @@ static int _dialogue_init(struct modal *modal,const void *args,int argslen) {
     MODAL->blotter=1.0;
   }
   
+  sfx(dialogue_begin);
+  
   return 0;
 }
 
@@ -116,9 +118,9 @@ static void _dialogue_update(struct modal *modal,double elapsed) {
     if (!(g.input&EGG_BTN_SOUTH)) MODAL->blackout=0;
   } else {
     if ((g.input&EGG_BTN_SOUTH)&&!(g.pvinput&EGG_BTN_SOUTH)) {
-      //modal->defunct=1;
       MODAL->transition=-1;
       modal->capture=0;
+      sfx(dialogue_end);
     }
   }
 }

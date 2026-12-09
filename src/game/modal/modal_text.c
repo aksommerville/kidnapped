@@ -79,6 +79,8 @@ static int _text_init(struct modal *modal,const void *args,int argslen) {
   }
   text_layout(modal);
   
+  sfx(dialogue_begin);
+  
   return 0;
 }
 
@@ -107,6 +109,7 @@ static void text_cancel(struct modal *modal) {
   } else {
     text_cb(modal,0);
     modal->defunct=1;
+    sfx(dialogue_end);
   }
 }
 
@@ -119,8 +122,10 @@ static void text_activate(struct modal *modal) {
   if (ch==0x0a) {
     text_cb(modal,1);
     modal->defunct=1;
+    sfx(dialogue_end);
   } else if (MODAL->entryc<ENTRY_LIMIT) {
     MODAL->entry[MODAL->entryc++]=ch;
+    sfx(text_entry);
   }
 }
 
@@ -134,6 +139,7 @@ static void text_move(struct modal *modal,int dx,int dy) {
   MODAL->sely+=dy;
   if (MODAL->sely<0) MODAL->sely=ROWC-1;
   else if (MODAL->sely>=ROWC) MODAL->sely=0;
+  sfx(uimotion);
 }
 
 /* Update.

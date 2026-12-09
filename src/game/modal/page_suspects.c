@@ -132,7 +132,13 @@ static void _suspects_activate(struct page *page) {
     if (g.game&&g.game->whodun) {
       if (EXTRA->selp<g.game->whodun->suspectc) {
         struct whodun_suspect *suspect=g.game->whodun->suspectv+EXTRA->selp;
-        suspect->crossout=suspect->crossout?0:1;
+        if (suspect->crossout) {
+          suspect->crossout=0;
+          sfx(uncrossin);
+        } else {
+          suspect->crossout=1;
+          sfx(crossout);
+        }
       }
     }
   }

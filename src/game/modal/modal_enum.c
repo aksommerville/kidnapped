@@ -89,6 +89,7 @@ static int _enum_init(struct modal *modal,const void *args,int argslen) {
   MODAL->userdata=ARGS->userdata;
   if (enum_set_prompt(modal,ARGS->prompt_strix,ARGS->prompt_insv,ARGS->prompt_insc)<0) return -1;
   enum_layout(modal);
+  sfx(dialogue_begin);
   //TODO animate arrival?
   return 0;
 }
@@ -107,6 +108,7 @@ static void enum_cb(struct modal *modal,int result) {
 static void enum_dismiss(struct modal *modal) {
   modal->defunct=1;
   //TODO animate?
+  sfx(dialogue_end);
 }
 
 /* Activate.
@@ -142,6 +144,7 @@ static void enum_move(struct modal *modal,int d) {
   MODAL->optionp+=d;
   if (MODAL->optionp<0) MODAL->optionp=0;
   else if (MODAL->optionp>=MODAL->optionc) MODAL->optionp=MODAL->optionc-1;
+  else sfx(uimotion);
 }
 
 /* Update.

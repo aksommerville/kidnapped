@@ -89,6 +89,8 @@ static int _pause_init(struct modal *modal,const void *args,int argslen) {
     if (page->focus) page->focus(page);
   }
   
+  sfx(dialogue_begin);
+  
   return 0;
 }
 
@@ -103,6 +105,7 @@ static void pause_move(struct modal *modal,int dx,int dy) {
         if (page->move) {
           MODAL->have_focus=0;
           page->move(page,1,0);
+          sfx(uimotion); // Debatable. I think pages will always want the motion sound, so we take care of it across the board.
         }
       }
     } else if (dy&&(MODAL->pagec>0)) {
@@ -113,12 +116,14 @@ static void pause_move(struct modal *modal,int dx,int dy) {
         struct page *page=MODAL->pagev+MODAL->pagep;
         if (page->focus) page->focus(page);
       }
+      sfx(uimotion);
     }
   } else {
     if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
       struct page *page=MODAL->pagev+MODAL->pagep;
       if (page->move) {
         page->move(page,dx,dy);
+        sfx(uimotion); // Debatable. I think pages will always want the motion sound, so we take care of it across the board.
       }
     }
   }
@@ -155,6 +160,7 @@ static void pause_cancel(struct modal *modal) {
       struct page *page=MODAL->pagev+MODAL->pagep;
       if (page->activate&&page->unfocus&&!page->move) {
         page->unfocus(page);
+        sfx(uimotion);
       }
     }
     return;
@@ -162,7 +168,10 @@ static void pause_cancel(struct modal *modal) {
 
   if ((MODAL->pagep>=0)&&(MODAL->pagep<MODAL->pagec)) {
     struct page *page=MODAL->pagev+MODAL->pagep;
-    if (page->unfocus) page->unfocus(page);
+    if (page->unfocus) {
+      page->unfocus(page);
+      sfx(uimotion);
+    }
   }
   MODAL->have_focus=1;
 }
@@ -297,4 +306,5 @@ void modal_pause_dismiss(struct modal *modal) {
   if (!modal||(modal->type!=&modal_type_pause)) return;
   MODAL->transition=-1;
   modal->capture=0;
+  sfx(dialogue_end);
 }

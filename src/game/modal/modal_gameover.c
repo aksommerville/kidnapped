@@ -164,7 +164,7 @@ static void gameover_spawn_goat(struct modal *modal) {
 
 static void gameover_bleat(struct modal *modal) {
   MODAL->goattile=0x75;
-  //TODO sound effect
+  sfx(bleat);
 }
 
 static void gameover_escape(struct modal *modal) {
@@ -226,6 +226,7 @@ static void _gameover_update(struct modal *modal,double elapsed) {
   ) {
     modal->defunct=1;
     modal_spawn(&modal_type_hello,0,0);
+    sfx(dialogue_begin);
   }
 }
 
