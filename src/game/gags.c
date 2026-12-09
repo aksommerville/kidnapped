@@ -1,5 +1,41 @@
 #include "game/kidnapped.h"
 
+/* Return a list of suspects in random order, candidates for any trick.
+ * Any without a clue are omitted (this doesn't happen).
+ * Those with a trick already assigned are omitted.
+ * Those with a meaningful clue are prioritized to the front.
+ * Never returns more than (dsta).
+ */
+ 
+static int prioritize_suspects(struct whodun_suspect **dstv,int dsta,struct game *game) {
+  if (!game||!game->whodun) return 0;
+  int dstc=0;
+  int prioc=0; // How many at the front of (dstv) have a meaningful clue.
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) {
+    if (suspect->trick) continue; // Already tricked.
+    if (suspect->cluec<1) continue;
+    if (dstc>=dsta) break; // Full, stop here.
+    int priority=0;
+    if ((suspect->cluec>=1)&&(suspect->cluev[0].suspectid==SUSPECTID_CULPRIT)) priority=1;
+    int insp,insc;
+    if (priority) {
+      insp=0;
+      insc=prioc;
+    } else {
+      insp=prioc;
+      insc=dstc-prioc;
+    }
+    int p=insp+rand()%(insc+1);
+    memmove(dstv+p+1,dstv+p,sizeof(void*)*(dstc-p));
+    dstv[p]=suspect;
+    dstc++;
+    if (priority) prioc++;
+  }
+  return dstc;
+}
+
 /* Integer in list.
  */
  
@@ -11,6 +47,7 @@ static int int_present(const int *v,int c,int q) {
 /* Bribes.
  * Pick a few suspects who will not deliver their clue until you give them some particular fruit.
  * Must confirm that the fruit exists, and don't use the same fruit twice in a session.
+ * We're not using prioritize_suspects because we need a first pass thru the sprites either way.
  */
  
 static int game_generate_bribes(struct game *game) {
@@ -84,11 +121,12 @@ static int game_generate_abroadish(struct game *game) {
   // There's already no particular pattern to suspects or their sprites, so just take the first ones.
   int usec=difficulty_abroadc(game->difficulty);
   if (usec<1) return 0;
-  struct whodun_suspect *suspect=game->whodun->suspectv;
-  int i=game->whodun->suspectc;
-  for (;i-->0;suspect++) {
-    if (suspect->trick) continue;
-    if (suspect->cluec<1) continue; // should always be 1
+  struct whodun_suspect *suspectv[32];
+  int suspectc=prioritize_suspects(suspectv,32,game);
+  struct whodun_suspect **suspectp=suspectv;
+  int i=suspectc;
+  for (;i-->0;suspectp++) {
+    struct whodun_suspect *suspect=*suspectp;
     if (suspect->cluev[0].suspectid!=SUSPECTID_CULPRIT) continue; // Only encode those with a real clue -- we have to abbreviate aggressively.
     suspect->trick=TRICK_ABROADISH;
     suspect->trick_qual=rand();
@@ -106,10 +144,12 @@ static int game_generate_abroadish(struct game *game) {
 static int game_generate_quantum(struct game *game) {
   int usec=difficulty_quantumc(game->difficulty);
   if (usec<1) return 0;
-  struct whodun_suspect *suspect=game->whodun->suspectv;
-  int i=game->whodun->suspectc;
-  for (;i-->0;suspect++) {
-    if (suspect->trick) continue;
+  struct whodun_suspect *suspectv[32];
+  int suspectc=prioritize_suspects(suspectv,32,game);
+  struct whodun_suspect **suspectp=suspectv;
+  int i=suspectc;
+  for (;i-->0;suspectp++) {
+    struct whodun_suspect *suspect=*suspectp;
     
     /* Find this suspect's existing sprite.
      */
@@ -161,11 +201,12 @@ static int game_generate_quantum(struct game *game) {
  
 static int game_generate_elsewheres(struct game *game) {
   if (!difficulty_can_use_elsewhere(game->difficulty)) return 0;
-  int panic=20;
-  while (panic-->0) {
-    int suspectp=rand()%game->whodun->suspectc;
-    struct whodun_suspect *suspect=game->whodun->suspectv+suspectp;
-    if (suspect->trick) continue;
+  struct whodun_suspect *suspectv[32];
+  int suspectc=prioritize_suspects(suspectv,32,game);
+  struct whodun_suspect **suspectp=suspectv;
+  int i=suspectc;
+  for (;i-->0;suspectp++) {
+    struct whodun_suspect *suspect=*suspectp;
     suspect->trick=TRICK_ELSEWHERE;
     return 0;
   }
@@ -179,6 +220,7 @@ static int game_generate_elsewheres(struct game *game) {
  * If we can proceed, we'll replace props on a few innocent suspects, and move them nearer the tree.
  * If we can't, we'll change the tree to some fruit. No point growing chalkboards if there's nobody to write on them.
  * Actually no, it would be a problem to have duplicate fruit trees. If we can't make a nun, kill the tree.
+ * Not using prioritize_suspects() because we already have complex selection logic.
  */
  
 static int suspect_looks_like_nun(const struct whodun_suspect *suspect) {

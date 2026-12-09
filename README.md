@@ -38,7 +38,7 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - [x] Can we prevent garbage clues from repeating within one session?
  - [x] Randomize suspect colors a little, and make them prettier.
  - [x] More options for suspect tiles. Currently only using 1/4 of available.
- - [ ] Prefer useful suspects for all tricks. Some are willy-nilly right now.
+ - [x] Prefer useful suspects for all tricks. Some are willy-nilly right now.
  - [ ] We can add extra "clue" commands to the fruit sprites, up to 16 each. Just to shake them up.
  - [ ] Double-check all clues. Must be correct, unique, and googleable.
  - [ ] Nuns say "I don't want it" when you try to give them something. Which violates their vow of silence. Can we do a 3rd-person dialogue instead like "She can't take that, due to vow of poverty".
