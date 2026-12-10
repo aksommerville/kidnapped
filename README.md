@@ -22,9 +22,9 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
  - 2026-12-06 U Last off day before targetted completion. Hopefully we're close to feature complete by EOD.
  - 2026-12-07 M Could call it done here, tho some things are still painfully lacking, eg sound effects.
  - 2026-12-08 T Tightened down even further. It's shippable now but still needs some graphics work and lil tweaks.
- - 2026-12-09 W 
+ - 2026-12-09 W Published.
  - 2026-12-10 R 
- - 2026-12-11 F Ideally finish by EOD. I want Saturday for refreshing the cab before the COGG party, and Sunday for tweaking anything that rises from that.
- - 2026-12-12 S COGG Christmas Party. Try hard to be finished before that so we can show it off there.
- - 2026-12-13 U Submit before EOD.
- - 2026-12-14 M Jam ends at 13:00. It's a Monday but I'll be off work. Can use this morning for final emergency fixes.
+ - 2026-12-11 F 
+ - 2026-12-12 S 
+ - 2026-12-13 U 
+ - 2026-12-14 M Jam ends at 13:00.
