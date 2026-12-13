@@ -41,7 +41,7 @@ Lots of great feedback from the COGG party, and I bet we can knock out most of t
 - - Forcing the quantum clues adjacent would be tricky. We're not recording suspectid. Could look it up, but it would be messy. I think no.
 - [x] How about showing the witness next to each clue? ...too complicated, and space is dear.
 - [x] Limit Abroadish position based on difficulty. Use the full 6 only at 4 peppers, and start with only the first position.
-- [ ] Draw entangled witnesses as alternate rows instead of low alpha.
+- [x] Draw entangled witnesses as alternate rows instead of low alpha.
 - [x] Some loud hint in the first room letting you know that pause exists.
 - [ ] Shorten rendez-vous time if they look near completion.
 - [x] Change the Abroadish sign a little: Don't say "accent", it's a false hint. Something like "If you meet someone from Abroad, greet them with 'Hurgle epsti lemma laka orphit.'"

@@ -273,12 +273,33 @@ static void _witness_render(struct sprite *sprite,int x,int y) {
     graf_tile(&g.graf,x,y,tileid,sprite->xform);
     return;
   }
+  
+  // Quantum-entangled sprites draw the odd or even rows, as 8 decals.
+  if (SPRITE->entangled) {
+    int variation=SPRITE->variation;
+    if ((g.framec&0x1f)<7) variation=variation?0:1;
+    int yi=8;
+    int srcx=(sprite->tileid&0x0f)*NS_sys_tilesize;
+    int srcy=(sprite->tileid>>4)*NS_sys_tilesize;
+    int dstx=x-(NS_sys_tilesize>>1);
+    int dsty=y-(NS_sys_tilesize>>1);
+    int srcy0=srcy,dsty0=dsty;
+    if (variation) {
+      srcy++;
+      dsty++;
+    }
+    graf_set_input(&g.graf,sprite->game->whodun->texid);
+    for (;yi-->0;srcy+=2,dsty+=2) {
+      graf_decal(&g.graf,dstx,dsty,srcx,srcy,NS_sys_tilesize,1);
+    }
+    graf_set_image(&g.graf,RID_image_sprites);
+    return;
+  }
 
-  if (SPRITE->entangled) graf_set_alpha(&g.graf,0x60);
+  // Most witnesses: Simple tile from the whodun's tilesheet.
   graf_set_input(&g.graf,sprite->game->whodun->texid);
   graf_tile(&g.graf,x,y,sprite->tileid,sprite->xform);
   graf_set_image(&g.graf,RID_image_sprites);
-  if (SPRITE->entangled) graf_set_alpha(&g.graf,0xff);
 }
 
 /* Type definition.
@@ -404,7 +425,6 @@ int sprite_witness_is_nun(const struct sprite *sprite) {
 void sprite_witness_write_on_chalkboard(struct sprite *sprite,struct sprite *chalkboard) {
   if (!sprite||(sprite->type!=&sprite_type_witness)) return;
   SPRITE->writeclock=1.000;
-  //TODO sound effect
   
   // Writing counts as a visit.
   // Once the player notices how nuns work, he's not likely to talk to the other ones.
