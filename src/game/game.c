@@ -375,13 +375,15 @@ static int game_spawn_trees(struct game *game) {
  * Returns nonzero if we do so; we're allowed to skip it.
  */
  
-static int game_generate_sign(struct game *game,struct whodun_suspect *suspect,int strix) {
-  struct sprite *sprite=sprite_witness_by_suspectid(game,suspect->suspectid);
-  if (!sprite) return 0;
-  int x=(int)sprite->x-20;
-  int y=(int)sprite->y-10;
-  int w=40;
-  int h=20;
+static int game_generate_sign(struct game *game,struct whodun_suspect *suspect,int strix,struct sprite *sprite) {
+  if (!sprite) {
+    sprite=sprite_witness_by_suspectid(game,suspect->suspectid);
+    if (!sprite) return 0;
+  }
+  int x=(int)sprite->x; x-=x%NS_sys_mapw;
+  int y=(int)sprite->y; y-=y%NS_sys_maph;
+  int w=NS_sys_mapw;
+  int h=NS_sys_maph;
   if (x<0) { w+=x; x=0; }
   if (y<0) { h+=y; y=0; }
   if (x>game->w-w) w=game->w-x;
@@ -410,20 +412,36 @@ static int game_generate_signs(struct game *game) {
     switch (suspect->trick) {
       case TRICK_ABROADISH: {
           if (abroad_done) continue; // heh heh i done a broad or two
-          if (game_generate_sign(game,suspect,138)) abroad_done=1;
+          if (game_generate_sign(game,suspect,138,0)) abroad_done=1;
         } break;
       case TRICK_SILENCE: {
           if (nun_done) continue; // heh heh i done... oops, nevermind
-          if (game_generate_sign(game,suspect,137)) nun_done=1;
+          if (game_generate_sign(game,suspect,137,0)) nun_done=1;
         } break;
       case TRICK_ENTANGLED: {
           if (quantum_done) continue;
-          if (game_generate_sign(game,suspect,139)) quantum_done=1;
+          if (game_generate_sign(game,suspect,139,0)) quantum_done=1;
         } break;
       case TRICK_BRIBE: {
           if (bribe_done) continue;
-          if (game_generate_sign(game,suspect,140)) bribe_done=1;
+          if (game_generate_sign(game,suspect,140,0)) bribe_done=1;
         } break;
+    }
+  }
+  return 0;
+}
+
+/* Generate more signs regardless of difficulty.
+ * I think just one, by where you start.
+ */
+ 
+static int game_generate_mandatory_signs(struct game *game) {
+  struct sprite **p=game->spritev;
+  int i=game->spritec;
+  for (;i-->0;p++) {
+    struct sprite *sprite=*p;
+    if (sprite->type==&sprite_type_hero) {
+      if (game_generate_sign(game,0,161,sprite)<0) return -1;
     }
   }
   return 0;
@@ -483,6 +501,7 @@ static int game_generate_sprites(struct game *game) {
   if (difficulty_can_use_signs(game->difficulty)) {
     if (game_generate_signs(game)<0) return -1;
   }
+  if (game_generate_mandatory_signs(game)<0) return -1;
   
   /* Add sprite features to gmap.
    */

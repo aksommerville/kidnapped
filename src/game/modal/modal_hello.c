@@ -18,7 +18,7 @@ struct modal_hello {
 
 #define MODAL ((struct modal_hello*)modal)
 
-static int g_restore_difficulty=DIFFICULTY_MAX-1;
+static int g_restore_difficulty=2;
 
 /* Cleanup.
  */

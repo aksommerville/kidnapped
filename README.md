@@ -33,10 +33,10 @@ What I'm picturing is pretty ambitious. So get the outerworld and core puzzle wo
 
 Lots of great feedback from the COGG party, and I bet we can knock out most of this before closing.
 
-- [ ] Default to 2 peppers rather than 3.
-- [ ] Some kind of indication at the start like "If this is too hard, you can return to the intro via pause modal and reduce your peppers."
-- [ ] Messaging at gameover about "If you play again, it's a whole new puzzle."
-- [ ] Report time and difficulty at gameover.
+- [x] Default to 2 peppers rather than 3.
+- [x] Some kind of indication at the start like "If this is too hard, you can return to the intro via pause modal and reduce your peppers."
+- [x] Messaging at gameover about "If you play again, it's a whole new puzzle."
+- [x] Report time and difficulty at gameover.
 - [ ] Can we monospace the clues and force quantum clues next to each other?
 - [ ] How about showing the witness next to each clue?
 - [ ] Limit Abroadish position based on difficulty. Use the full 6 only at 4 peppers, and start with only the first position.
@@ -45,3 +45,5 @@ Lots of great feedback from the COGG party, and I bet we can knock out most of t
 - [ ] Shorten rendez-vous time if they look near completion.
 - [ ] Change the Abroadish sign a little: Don't say "accent", it's a false hint. Something like "If you meet someone from Abroad, greet them with 'Hurgle epsti lemma laka orphit.'"
 - [ ] "OK, close enough" from the Password Troll if you omit the article.
+- [ ] Sometimes the elsewhere witness doesn't appear hiding behind the tree initially. What gives?
+- [ ] Spamming shake on a tree causes the animation to restart and delays appearance of the fruit. Can we have the fruit appear mid-spam?

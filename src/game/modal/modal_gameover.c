@@ -33,6 +33,10 @@ struct modal_gameover {
   
   int msg_texid;
   int msgw,msgh;
+  int rpt_texid;
+  int rptw,rpth;
+  int upsell_texid;
+  int upsellw,upsellh;
 };
 
 #define MODAL ((struct modal_gameover*)modal)
@@ -42,6 +46,8 @@ struct modal_gameover {
  
 static void _gameover_del(struct modal *modal) {
   egg_texture_del(MODAL->msg_texid);
+  egg_texture_del(MODAL->rpt_texid);
+  egg_texture_del(MODAL->upsell_texid);
 }
 
 /* Init.
@@ -83,6 +89,49 @@ static int _gameover_init(struct modal *modal,const void *args,int argslen) {
   const char *msg=MODAL->victory?"You win!":"You lose!";
   MODAL->msg_texid=font_render_to_texture(0,g.font,msg,-1,FBW,FBH,0xffffffff);
   egg_texture_get_size(&MODAL->msgw,&MODAL->msgh,MODAL->msg_texid);
+  
+  {
+    char timestr[8];
+    int timestrc=0;
+    int sec=(int)g.game->playtime;
+    if (sec<0) sec=0;
+    int min=sec/60;
+    sec%=60;
+    int hour=min/60;
+    min%=60;
+    if (hour>9) {
+      hour=9;
+      min=99;
+      sec=99;
+    }
+    if (hour) {
+      timestr[timestrc++]='0'+hour;
+      timestr[timestrc++]=':';
+    }
+    if (min>=10) timestr[timestrc++]='0'+min/10;
+    timestr[timestrc++]='0'+min%10;
+    timestr[timestrc++]=':';
+    timestr[timestrc++]='0'+sec/10;
+    timestr[timestrc++]='0'+sec%10;
+    struct text_insertion insv[]={
+      {.mode='s',.s={.v=timestr,.c=timestrc}},
+      {.mode='i',.i=g.game->difficulty},
+    };
+    if (g.game->difficulty>=4) { // "4 peppers" is actually "3 peppers on fire" -- say something funny
+      insv[1].mode='s';
+      insv[1].s.v="ALL OF THEM";
+      insv[1].s.c=11;
+    }
+    char tmp[256];
+    int tmpc=text_format_res(tmp,sizeof(tmp),1,162,insv,2);
+    if ((tmpc<0)||(tmpc>sizeof(tmp))) tmpc=0;
+    MODAL->rpt_texid=font_render_to_texture(0,g.font,tmp,tmpc,FBW,FBH,0xffffffc0);
+    egg_texture_get_size(&MODAL->rptw,&MODAL->rpth,MODAL->rpt_texid);
+  }
+  
+  int msgc=text_get_string(&msg,1,163);
+  MODAL->upsell_texid=font_render_to_texture(0,g.font,msg,msgc,FBW,FBH,0xffffffff);
+  egg_texture_get_size(&MODAL->upsellw,&MODAL->upsellh,MODAL->upsell_texid);
   
   play_song(0);
   
@@ -327,11 +376,12 @@ static void _gameover_render(struct modal *modal) {
     graf_tile(&g.graf,x1,y2,0x97,0);
   }
   
-  /* Five seconds after the reveal, display the final "You win!" or "You lose!"
+  /* Five seconds after the reveal, display the final "You win!" or "You lose!".
+   * Also the gameplay report (regardless whether you won), and the replay upsell.
    */
   if (MODAL->afterclock>=5.0) {
     int dstx=(FBW>>1)-(MODAL->msgw>>1);
-    int dsty=(FBH>>1)-(MODAL->msgh>>1);
+    int dsty=40;
     graf_set_input(&g.graf,MODAL->msg_texid);
     graf_set_tint(&g.graf,0x000000ff);
     graf_set_alpha(&g.graf,0x80);
@@ -339,6 +389,16 @@ static void _gameover_render(struct modal *modal) {
     graf_set_tint(&g.graf,0);
     graf_set_alpha(&g.graf,0xff);
     graf_decal(&g.graf,dstx,dsty,0,0,MODAL->msgw,MODAL->msgh);
+    
+    dstx=(FBW>>1)-(MODAL->rptw>>1);
+    dsty+=MODAL->msgh+20;
+    graf_set_input(&g.graf,MODAL->rpt_texid);
+    graf_decal(&g.graf,dstx,dsty,0,0,MODAL->rptw,MODAL->rpth);
+    
+    dstx=(FBW>>1)-(MODAL->upsellw>>1);
+    dsty=horizon+((FBH-horizon)>>1)-(MODAL->upsellh>>1);
+    graf_set_input(&g.graf,MODAL->upsell_texid);
+    graf_decal(&g.graf,dstx,dsty,0,0,MODAL->upsellw,MODAL->upsellh);
   }
 }
 
