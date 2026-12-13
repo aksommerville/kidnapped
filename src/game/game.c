@@ -421,6 +421,9 @@ static int game_generate_signs(struct game *game) {
       case TRICK_ENTANGLED: {
           if (quantum_done) continue;
           if (game_generate_sign(game,suspect,139,0)) quantum_done=1;
+          if (difficulty_can_use_extra_entangle_hint(game->difficulty)) {
+            game_generate_sign(game,suspect,164,0);
+          }
         } break;
       case TRICK_BRIBE: {
           if (bribe_done) continue;

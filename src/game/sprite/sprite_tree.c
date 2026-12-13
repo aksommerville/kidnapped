@@ -148,6 +148,7 @@ static void _tree_update(struct sprite *sprite,double elapsed) {
  */
  
 static void tree_shake(struct sprite *sprite) {
+  if (SPRITE->shakeframe>0) return; // Already shaking, lay off already!
   SPRITE->shakeclock=0.0;
   SPRITE->shakeframe=10;
   SPRITE->throw_frame=11; // By default, >shakeframe to not throw anything.
@@ -218,13 +219,15 @@ static void _tree_context_action(struct sprite *sprite,int action,struct sprite 
  
 static void _tree_render(struct sprite *sprite,int x,int y1) {
 
+  if ((x<-20)||(y1<-20)||(x>=FBW+20)||(y1>=FBH+30)) return;
+
   /* If a rendez-vous is planned and we're within say 5 seconds of it, show the witness peeking out from behind me.
    */
   if (SPRITE->rendezvous_tileid) {
     double remaining=SPRITE->rendezvous_time-sprite->game->playtime;
     if ((remaining>0.0)&&(remaining<5.0)) {
       graf_set_input(&g.graf,sprite->game->whodun->texid);
-      graf_tile(&g.graf,x+8,y1-4,SPRITE->rendezvous_tileid,0);
+      graf_tile(&g.graf,x+8,y1-2,SPRITE->rendezvous_tileid,0);
       graf_set_image(&g.graf,RID_image_sprites);
     }
   }

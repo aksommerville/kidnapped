@@ -46,5 +46,9 @@ Lots of great feedback from the COGG party, and I bet we can knock out most of t
 - [x] Shorten rendez-vous time if they look near completion.
 - [x] Change the Abroadish sign a little: Don't say "accent", it's a false hint. Something like "If you meet someone from Abroad, greet them with 'Hurgle epsti lemma laka orphit.'"
 - [x] "OK, close enough" from the Password Troll if you omit the article. ...actually no. He doesn't speak on successes, that would be weird.
-- [ ] Sometimes the elsewhere witness doesn't appear hiding behind the tree initially. What gives?
-- [ ] Spamming shake on a tree causes the animation to restart and delays appearance of the fruit. Can we have the fruit appear mid-spam?
+- [x] Sometimes the elsewhere witness doesn't appear hiding behind the tree initially. What gives?
+- - I swear I've seen it, but can't get it to repro, nor can I see any way this might happen. Oh well, the gag still works if we don't see that preview.
+- [x] Spamming shake on a tree causes the animation to restart and delays appearance of the fruit. Can we have the fruit appear mid-spam?
+- [x] Review the thing clues again, ensure googlability.
+- - A few dicey ones remain, if you're depending entirely on google, but I think they're all tractable.
+- - The set of items is small enough that brute force is a perfectly reasonable option.

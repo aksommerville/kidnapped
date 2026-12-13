@@ -76,5 +76,6 @@ int difficulty_quantumc(int dif); // Max count of quantum-entangled witnesses (p
 int difficulty_can_use_elsewhere(int dif); // The "meet me by the tree" gag never gets played more than once, a technical limit.
 int difficulty_nunc(int dif); // Max count of nuns.
 int difficulty_get_abroadish_positions(int *dstv,int dsta,int dif); // 0..5 at the limit
+int difficulty_can_use_extra_entangle_hint(int dif);
 
 #endif

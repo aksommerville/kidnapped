@@ -30,6 +30,7 @@ int difficulty_abroadc(int dif) { SANE return difpropsv[dif].abroadc; }
 int difficulty_quantumc(int dif) { SANE return difpropsv[dif].quantumc; }
 int difficulty_can_use_elsewhere(int dif) { SANE return difpropsv[dif].elsewhere; }
 int difficulty_nunc(int dif) { SANE return difpropsv[dif].nunc; }
+int difficulty_can_use_extra_entangle_hint(int dif) { return (dif<=2); }
 
 int difficulty_can_use_gags(int dif) {
   SANE
