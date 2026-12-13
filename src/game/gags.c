@@ -129,7 +129,16 @@ static int game_generate_abroadish(struct game *game) {
     struct whodun_suspect *suspect=*suspectp;
     if (suspect->cluev[0].suspectid!=SUSPECTID_CULPRIT) continue; // Only encode those with a real clue -- we have to abbreviate aggressively.
     suspect->trick=TRICK_ABROADISH;
+    
+    /* Qualifier mod 6 is the position: 0..5 = left,left+1,left+2,right,right-1,right-2
+     * The rest of the qualifier is a nonce, which should be entirely random.
+     */
     suspect->trick_qual=rand();
+    suspect->trick_qual-=suspect->trick_qual%6;
+    int positionv[6];
+    int positionc=difficulty_get_abroadish_positions(positionv,6,game->difficulty);
+    suspect->trick_qual+=positionv[rand()%positionc];
+    
     usec--;
     if (usec<=0) return 0;
   }

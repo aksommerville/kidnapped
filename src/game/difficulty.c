@@ -42,3 +42,21 @@ void difficulty_world_size(int *colc,int *rowc,int dif) {
   *colc=difpropsv[dif].colc;
   *rowc=difpropsv[dif].rowc;
 }
+
+int difficulty_get_abroadish_positions(int *dstv,int dsta,int dif) {
+  SANE
+  int dstc=0;
+  #define APPEND(p) { if (dstc<dsta) dstv[dstc++]=(p); }
+  APPEND(0) // Leftmost position is always in play. (tho Abroadish itself only starts at 2 peppers)
+  if (dif>=3) {
+    APPEND(3) // Rightmost is also not crazy.
+    if (dif>=4) { // When the peppers burn, we use inner positions too.
+      APPEND(1)
+      APPEND(2)
+      APPEND(4)
+      APPEND(5)
+    }
+  }
+  #undef APPEND
+  return dstc;
+}
