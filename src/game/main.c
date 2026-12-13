@@ -34,6 +34,8 @@ int egg_client_init() {
   if (font_add_image(g.tinyfont,RID_image_tinyfont,0x0020)<0) return -1;
   if (!(g.midfont=font_new())) return -1;
   if (font_add_image(g.midfont,RID_image_midfont,0x0020)<0) return -1;
+  if (!(g.monofont=font_new())) return -1;
+  if (font_add_image(g.monofont,RID_image_monofont,0x0020)<0) return -1;
 
   srand_auto();
   

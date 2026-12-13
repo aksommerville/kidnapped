@@ -37,8 +37,9 @@ Lots of great feedback from the COGG party, and I bet we can knock out most of t
 - [x] Some kind of indication at the start like "If this is too hard, you can return to the intro via pause modal and reduce your peppers."
 - [x] Messaging at gameover about "If you play again, it's a whole new puzzle."
 - [x] Report time and difficulty at gameover.
-- [ ] Can we monospace the clues and force quantum clues next to each other?
-- [ ] How about showing the witness next to each clue?
+- [x] Can we monospace the clues and force quantum clues next to each other?
+- - Forcing the quantum clues adjacent would be tricky. We're not recording suspectid. Could look it up, but it would be messy. I think no.
+- [x] How about showing the witness next to each clue? ...too complicated, and space is dear.
 - [ ] Limit Abroadish position based on difficulty. Use the full 6 only at 4 peppers, and start with only the first position.
 - [ ] Draw entangled witnesses as alternate rows instead of low alpha.
 - [ ] Some loud hint in the first room letting you know that pause exists.

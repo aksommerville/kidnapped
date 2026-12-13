@@ -112,7 +112,7 @@ static int clues_generate_texture(struct page *page) {
   // midfont holds 19 lines comfortably. It's just a little short for a 12-suspect game, depending on the clues.
   // tinyfont gets us to 25. That should be enough.
   egg_texture_del(EXTRA->texid);
-  EXTRA->texid=font_render_to_texture(0,g.font,text,textc,14*NS_sys_tilesize,1024,0x000000ff);
+  EXTRA->texid=font_render_to_texture(0,g.monofont,text,textc,14*NS_sys_tilesize,1024,0x000000ff);
   egg_texture_get_size(&EXTRA->texw,&EXTRA->texh,EXTRA->texid);
   
   int pageh=158;
