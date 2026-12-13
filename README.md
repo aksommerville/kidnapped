@@ -43,7 +43,7 @@ Lots of great feedback from the COGG party, and I bet we can knock out most of t
 - [x] Limit Abroadish position based on difficulty. Use the full 6 only at 4 peppers, and start with only the first position.
 - [x] Draw entangled witnesses as alternate rows instead of low alpha.
 - [x] Some loud hint in the first room letting you know that pause exists.
-- [ ] Shorten rendez-vous time if they look near completion.
+- [x] Shorten rendez-vous time if they look near completion.
 - [x] Change the Abroadish sign a little: Don't say "accent", it's a false hint. Something like "If you meet someone from Abroad, greet them with 'Hurgle epsti lemma laka orphit.'"
 - [x] "OK, close enough" from the Password Troll if you omit the article. ...actually no. He doesn't speak on successes, that would be weird.
 - [ ] Sometimes the elsewhere witness doesn't appear hiding behind the tree initially. What gives?

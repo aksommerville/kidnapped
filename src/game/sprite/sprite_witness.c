@@ -112,6 +112,18 @@ static void witness_describe_rendezvous(struct sprite *sprite,struct sprite *tre
   game_record_clue(sprite->game,msg,msgc,sprite->spriteid);
 }
 
+/* What proportion of suspects are crossed out? Strictly 0..1
+ */
+ 
+static double normalize_crossout_count(struct game *game) {
+  int coc=0;
+  if (game->whodun->suspectc<1) return 0.0; // wha?
+  struct whodun_suspect *suspect=game->whodun->suspectv;
+  int i=game->whodun->suspectc;
+  for (;i-->0;suspect++) if (suspect->crossout) coc++;
+  return (double)coc/(double)game->whodun->suspectc;
+}
+
 /* Talk to an unsatisfied Elsewhere witness.
  * Arrange the rendezvous if we haven't yet, or if it expired.
  * Returns 1 if we produced the dialogue or 0 to fall thru.
@@ -141,11 +153,17 @@ static int witness_elsewhere(struct sprite *sprite,struct whodun_suspect *suspec
     }
     #undef TREE_LIMIT
     if (treec>=1) {
-      // Pick one tree at random from the list.
-      // Pick a time at least one minute in the future, and no more than say two minutes.
+      /* Pick one tree at random from the list.
+       * Pick a time in the future.
+       * The more suspects you've crossed off, the nearer nearer the range for time.
+       * Reasoning that if you're almost done with the puzzle, you've nothing to do between now and then.
+       */
       struct sprite *tree=treev[rand()%treec];
       SPRITE->elsewhere_tree=tree->spriteid;
-      SPRITE->elsewhere_time=sprite->game->playtime+60.0+((rand()&0xffff)*60.0)/65535.0;
+      double completion=normalize_crossout_count(sprite->game);
+      double mintime=40.0*(1.0-completion)+20.0*completion;
+      double addtime=40.0*(1.0-completion)+20.0*completion;
+      SPRITE->elsewhere_time=sprite->game->playtime+mintime+((rand()&0xffff)*addtime)/65535.0;
       sprite_tree_set_rendezvous(tree,sprite->spriteid,SPRITE->elsewhere_time);
     }
   }
